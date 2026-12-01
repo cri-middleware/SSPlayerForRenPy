@@ -793,8 +793,9 @@ class SSInternalPlayer:
         """Toggle frame skipping (on by default).
 
         On, ``update`` advances by the elapsed time and keeps real-time pace,
-        skipping frames after a stall; off, it advances exactly one frame per
-        update, so nothing is skipped and the animation stretches instead. See
+        skipping frames after a stall; off, it advances at most one frame per
+        update, once a frame's worth of time has built up, so nothing is skipped
+        and the animation stretches instead. See
         :meth:`ssruntime.SSRuntime.set_skip_frames`.
 
         Remembered so it reaches the runtime whichever of this call and the first

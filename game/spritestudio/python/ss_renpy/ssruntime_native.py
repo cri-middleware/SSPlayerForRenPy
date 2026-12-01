@@ -781,8 +781,9 @@ class _NativeRuntime:
         On (the default) is *Timed*: ``update`` advances by the exact elapsed
         time, so playback keeps real-time pace and a long delta skips frames.
         Off is *Fixed*: the delta is accumulated and the head advances by
-        **exactly one frame per update**, so no frame is ever skipped and a
-        stall stretches the animation instead of dropping it. Either way the
+        **at most one frame per update**, once a frame's worth has built up, so
+        no frame is ever skipped and a stall stretches the animation instead of
+        dropping it. Either way the
         frames crossed are still reported, so events do not go missing."""
         self._lib.ss_runtime_set_skip_frames(self._ctx, bool(skip))
 
