@@ -1,6 +1,6 @@
 # 🗂️ アセットの取り込み (Import)
 
-`.sspj` は **開発中に** `.ssab` へ変換し、ゲームの実行中には変換しません。**実行時（ゲームプレイ中）** はその `.ssab` とテクスチャを読み込んで描画するだけなので、元の `.sspj` 等は配布するゲームに入りません。
+`.sspj` は **開発中に** `.ssab` へ変換し、配布するゲームが変換することはありません。**実行時（ゲームプレイ中）** はその `.ssab` とテクスチャを読み込んで描画するだけなので、元の `.sspj` 等は配布するゲームに入りません。
 
 Ren'Py ランチャーからゲームを起動すると変換するのが Auto Importer（方法 1）で、README の手順はこれです。方法 2〜4 は Ren'Py を起動せずに変換します（デスクトップの GUI、スクリプトや CI 向けの CLI、ブラウザのツール）。
 
@@ -23,7 +23,7 @@ Ren'Pyの起動時に `.sspj` ファイルの更新を自動で検知し、裏�
 3. Ren'Py ランチャーで **プロジェクトの起動** を押します。起動中のゲームでは、`Shift + R` でホットリロードをオンにすると取り込まれます（下記参照）。
 
 **実行結果:**
-起動時の初期化フェーズでファイルの更新が検知されると自動的にコンバートが走り、プロジェクト名と同名のフォルダが **`game/ss_assets/`** 以下に生成されます。（例: `SpriteStudio_Source/Ringo/Ringo.sspj` を配置した場合、`game/ss_assets/Ringo/` に変換データが出力されます）
+起動時の初期化フェーズでファイルの更新が検知されると自動的にコンバートが走り、プロジェクト名と同名のフォルダが **`game/ss_assets/`** 以下に生成されます。（例: `SpriteStudio_Source/Ringo/Ringo.sspj` を配置した場合、`game/ss_assets/Ringo/` に変換データが出力されます。`.ssae` ごとにできた `Ringo.ssab` と `Ringo_tyu.ssab` が、`Ringo.png` と並びます。一緒にできる `Ringo.ssqb` はプロジェクトのシーケンスで、この Player は使いません）
 
 > [!NOTE]
 > **出力先はプロジェクト名ごとに 1 つです。** 出力フォルダは `.sspj` のファイル名で決まるので、`Enemies/Boss/Enemy.sspj` と `Enemies/Minion/Enemy.sspj` のように同じ名前のプロジェクトは、どちらも `game/ss_assets/Enemy/` に書き込むことになります。このときはパス順で最初の 1 つだけを変換し、残りはスキップします。ゲーム内の通知にはスキップした数が、コンソールにはその名前が出ます（ランチャーから起動したときは、コンソールの出力はプロジェクトフォルダの `log.txt` に入ります）。両方を取り込むには、どちらかの `.sspj` の名前を変えてください。大文字と小文字だけが違う名前も、Windows と macOS では同じフォルダになるので、同じ名前として扱います。
@@ -109,10 +109,10 @@ graph LR
 
 ### ダウンロードと使い方
 
-1. [SSConverter GUI の Releases ページ](https://github.com/cri-middleware/SSConverterGUI/releases) から、お使いの OS に合った最新版をダウンロードして起動します。
+1. [SSConverter GUI の Releases ページ](https://github.com/cri-middleware/SSConverterGUI/releases) から、お使いの OS に合った最新版をダウンロードして起動します。macOS と Windows で動きます。Linux では `ssconverter-cli`（方法 3）を使ってください。
 2. アプリケーションウィンドウの指定エリアに、変換したい `.sspj` ファイル、または `.sspj` が含まれるフォルダを直接 **ドラッグ＆ドロップ** します。
 3. （オプション）出力先ディレクトリを指定し、「Convert」ボタンを押すと一括で `.ssab` が生成されます。
-4. 完了後、出力されたフォルダをご自身のRen'Pyプロジェクトの `game/` ディレクトリ内（例: `game/ss_assets/Ringo/`）に手動で配置してください。
+4. 完了後、出力されたフォルダをご自身の Ren'Py プロジェクトの `game/ss_assets/` に移し、`.ssab` が `game/ss_assets/Ringo/Ringo.ssab` に来るようにしてください。
 
 > [!NOTE]
 > フォルダをドロップするだけで内部の `.sspj` を自動で探し出して一括変換できるため、非常に簡単です。
@@ -143,7 +143,7 @@ ssconverter-cli SpriteStudio_Source/Ringo/Ringo.sspj
 ```
 
 - 上記を実行すると、`.sspj` ファイルと同じディレクトリ内にプロジェクトと同名のフォルダ（例: `Ringo/`）が生成され、その中に `.ssab` や画像ファイルが出力されます。
-- コンバート完了後、生成されたフォルダをご自身のRen'Pyプロジェクトの `game/` ディレクトリ内（例: `game/ss_assets/Ringo/`）に手動で移動・配置してください。
+- コンバート完了後、生成されたフォルダをご自身の Ren'Py プロジェクトの `game/ss_assets/` に移し、`.ssab` が `game/ss_assets/Ringo/Ringo.ssab` に来るようにしてください。
 - ※任意の場所へ直接出力したい場合は、`-o <出力先ディレクトリパス>` オプションを使用することも可能です。
 
 ### ディレクトリ指定による一括バッチ処理
@@ -174,4 +174,4 @@ SpriteStudio Player for Web のサイト内、[`https://cri-middleware.github.io
 
 ## リリースビルドとアーカイブ (`.rpa`)
 
-`.ssab` とテクスチャ（PNG / WebP）は Ren'Py のローダ経由で読み込むため、**`.rpa` アーカイブに含めても読み込めます**。テクスチャは Ren'Py 標準の画像パイプライン（`Image`）を通るため、Ren'Py が対応する形式（PNG / WebP）はプロジェクト内の他の画像とまったく同じように扱えます。配布ビルドで `game/` をアーカイブ化する場合（`build.classify` 等）も、これらをそのままアーカイブに入れて構いません。ルースファイルのままでも動作します。
+`.ssab` とテクスチャ（PNG / WebP）は Ren'Py のローダ経由で読み込むため、**`.rpa` アーカイブに含めても読み込めます**。テクスチャは Ren'Py 標準の画像パイプライン（`Image`）を通るため、Ren'Py が対応する形式（PNG / WebP）はプロジェクト内の他の画像とまったく同じように扱えます。配布ビルドで `game/` をアーカイブ化する場合（`build.classify` 等）も、これらをそのままアーカイブに入れて構いません。設定は[ゲームのエクスポート](export.md#デスクトップ向けエクスポート-windows--macos--linux)にあります。ルースファイルのままでも動作します。

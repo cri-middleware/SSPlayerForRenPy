@@ -3,12 +3,12 @@
 このガイドでは、シーンにアニメを表示するところから、立ち絵、喋るキャラ、スクリーン、エフェクト、イベントコールバックまでを順に説明します。
 
 > [!NOTE]
-> パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
+> パーツ、セルマップ、アニメーションパック、ラベル、ユーザーデータ、シグナルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
 
 ---
 
 ## 1. シーンに表示する (`show`)
-変換したパックは、Ren'Py が `images/` の下のファイルを画像にするのと同じように、最初から画像になっています。`ss_assets/Ringo/Ringo.ssab` は `show ringo` で表示でき、そのアニメーションはそれぞれ属性として `show ringo wait1` のように指定できます。インタラクティブディレクター（開発者モードで **D**）にもこれらの画像とアニメーションが並び、そこで別のアニメーションを選ぶと表示中のものと入れ替わります。
+変換したパック（プロジェクトのアニメーションファイル `.ssae` ごとにできる `.ssab`）は、Ren'Py が `images/` の下のファイルを画像にするのと同じように、最初から画像になっています。`ss_assets/Ringo/Ringo.ssab` は `show ringo` で表示でき、そのアニメーションはそれぞれ属性として `show ringo wait1` のように指定できます。インタラクティブディレクター（開発者モードで **D**）にもこれらの画像とアニメーションが並び、そこで別のアニメーションを選ぶと表示中のものと入れ替わります。
 
 ```renpy
 label start:
@@ -19,14 +19,14 @@ label start:
 > どのパック／アニメーションを使えばいいか分からないときは、開発者モードで **Shift+B** から **SpriteStudio Browser** を開けば、全 `.ssab` を一覧・ライブプレビューし、貼り付け可能なスニペットをコピーできます。詳細は下の **SpriteStudio Browser**（§10）を参照。
 
 ### 立ち絵として使う (image 宣言と Character 連携)
-Ren'Pyの `image` ステートメントと組み合わせることで、ノベルゲームにおける**キャラクターの立ち絵**として強力に機能します。`aliases` 引数を使うと、Ren'Pyのアトリビュート名とSpriteStudio内のモーション名を紐付けることができます。
+Ren'Pyの `image` ステートメントと組み合わせることで、ノベルゲームにおける**キャラクターの立ち絵**として強力に機能します。`aliases` 引数を使うと、Ren'Pyのアトリビュート名とSpriteStudio内のアニメーション名を紐付けることができます。
 
 ```renpy
 # キャラクターの定義（.ssab パスを指定）
 image ringo = SSPlayer(
     "ss_assets/Ringo/Ringo.ssab",
     aliases={
-        "idle": "wait1",    # 'idle' が呼ばれたら 'wait1' モーションを再生
+        "idle": "wait1",    # 'idle' が呼ばれたら 'wait1' アニメーションを再生
         "happy": "joy",
         "walk": "walk",
         "attack": ["attack1", "wait1"] # リストを渡すと順番に連続再生！
@@ -36,10 +36,10 @@ image ringo = SSPlayer(
 define r = Character("Ringo", image="ringo")
 
 label start:
-    # デフォルトの立ち絵を下端中央に表示（idleモーション）
+    # デフォルトの立ち絵を下端中央に表示（idle アニメーション）
     show ringo idle
 
-    r happy "アトリビュートを変えるだけでモーションが切り替わるよ！"
+    r happy "アトリビュートを変えるだけでアニメーションが切り替わるよ！"
 
     # Transform (移動) と組み合わせて歩かせる
     show ringo walk at left
@@ -77,7 +77,8 @@ label start:
     ringo "やあ。喋っている間は talk、終わると idle に戻るよ。"
 ```
 
-- 画像タグは `.ssab` のファイル名 stem を小文字化したもの（例 `"ringo"`）。`tag=` で上書き可。
+- 画像タグは `.ssab` のファイル名 stem を小文字化したもの（例 `"ringo"`）。`tag=` で上書き可。`SSCharacter` はこの画像を自分で登録するので、`image ringo` 文と並べずに、その代わりとして使ってください。
+- 表示される名前はファイル名 stem（`Ringo`）で、`who=` で変えられます。ほかのキーワード引数は `Character` に渡ります（`who_color=` など）。
 - `aliases=`（感情など）や `size=`（[サイズと配置](#サイズと配置) を参照）も渡せます。
 - 既定では、台詞が表示されたとき（`show_done`）に talk を始め、台詞を閉じるとき（`end`）まで続けます。文字の表示が終わったところで止めたいときは `stop=("slow_done", "end")` を渡します。`start` / `stop` には Character のコールバックイベント名を渡します。
 
@@ -108,7 +109,7 @@ screen demo():
 
 ### 基本パラメータ
 - **第1引数**: 再生する `.ssab` のパス（`game/` からの相対、例 `"ss_assets/Ringo/Ringo.ssab"`）。`.ssab` とそのテクスチャ・外部インスタンスパックは同居しているので、これだけで関連リソースも解決されます。**`.rpa` アーカイブ内の `.ssab` も読み込めます**（Ren'Py のローダ経由）。
-- **`animation` (省略可能)**: 初期状態で再生するアニメーション名。省略時はデータ内の最初のアニメーションが再生されます。**存在しない名前を渡すと初回表示時にエラー**（有効なアニメーション名の一覧つき）になります。`image` や `define` に書いたプレイヤーなら、それより前に lint（`renpy.sh . lint`、ランチャーの **スクリプトチェック(Lint)**）が報告します。読み込めない `.ssab` のパスや、どのアニメにも当たらない画像属性も同じです。
+- **`animation` (省略可能)**: 初期状態で再生するアニメーション名。省略時はデータ内の最初のアニメーションが再生されます。リストを渡すと、属性を複数並べたときと同じく順に再生し（*シーケンス*）、`loop` は最後のアニメーションの回数になります。**存在しない名前を渡すと初回表示時にエラー**（有効なアニメーション名の一覧つき）になります。`image` や `define` に書いたプレイヤーなら、それより前に lint（`renpy.sh . lint`、ランチャーの **スクリプトチェック(Lint)**）が報告します。読み込めない `.ssab` のパスや、どのアニメにも当たらない画像属性も同じです。
 - **`loop` (省略可能)**: 再生回数。`-1`（既定）で無限ループ、`1` で1回再生、`N` でN回再生。`0` は `-1`（無限）の別名で、「再生しない」ではありません。
 - **`speed` (省略可能)**: 再生速度の倍率（既定 `1.0`）。
 - **`size` (省略可能)**: キャンバスの代わりに使う `(w, h)` の箱（正方形なら数値1つ）。アニメの原点は箱の中央に置かれます。ふつうは不要です（下記参照）。
@@ -146,28 +147,33 @@ label battle:
 ---
 
 ## 4. Pythonコードからの動的制御
-ゲーム中の処理に応じてPython（スクリプト）から直接アニメーションを切り替えたり、情報を取得したりすることも可能です。
+ゲーム中の処理に応じてPython（スクリプト）から直接アニメーションを切り替えたり、情報を取得したりすることも可能です。呼び出す相手は、変数に持って自分で表示したプレイヤーです。`show ringo` が表示するのは画像の複製で、どの呼び出しも届きません。ここから先の例では、そのプレイヤーを `ringo` と呼びます。
 
 ```renpy
-$ player = SSPlayer("ss_assets/Ringo/Ringo.ssab")
+default ringo = SSPlayer("ss_assets/Ringo/Ringo.ssab")
 
-# 収録されているすべてのアニメーション名リストを取得
-$ anim_names = player.ss_animation_names()
+label start:
+    show expression ringo as ringo
 
-# 現在再生中のアニメーション名を取得
-$ current_anim = player.ss_get_current_animation()
+    # 収録されているすべてのアニメーション名リストを取得
+    $ anim_names = ringo.ss_animation_names()
 
-# 任意のアニメーションへの切り替え（切り替え＋頭出し → 再生）
-$ player.ss_play("run")
+    # 現在再生中のアニメーション名を取得
+    $ current_anim = ringo.ss_get_current_animation()
+
+    # 任意のアニメーションへの切り替え（切り替え＋頭出し → 再生）
+    $ ringo.ss_play("run")
 ```
 
-- **切り替えと再生の分離**: `ss_set_animation("run")` はアニメーションを切り替えてポーズ（頭出し）するだけで、再生は開始しません。`ss_play()` で再生を開始します。
+切り替えは `show ringo walk` ではなく、これらの呼び出しで行ってください。属性を付けると画像 `ringo` がその場所に表示され、変数に持っていたプレイヤーは画面から外れます。
+
+- **切り替えと再生の分離**: `ss_set_animation("run")` はアニメーションを切り替えて最初のフレームに頭出しするだけで、再生していたプレイヤーもそこで止まります。`ss_play()` で再生を開始します。
 - **切り替えは軽い処理です**: テクスチャなど `.ssab` に必要なリソースは初回表示時にまとめて読み込まれるので、`ss_set_animation()` は毎フレーム呼んでも問題ない軽さです（アニメーション単位の読み込みは発生しません）。
 - **再生制御**: `ss_pause()` / `ss_resume()` / `ss_stop()`（再生ヘッドは **その場に留まり**、`ss_stop()` では巻き戻りません。先頭に戻すのは `ss_play()` です）、フレーム操作 `ss_set_frame_no()` / `ss_get_frame_no()`、速度 `ss_set_speed_scale()`、ループ `ss_set_loop_count()` などが利用できます。ループ回数は速度と同じくプレイヤーの設定で、`ss_set_animation()` で切り替えても残り、切り替え先のアニメーションもその回数だけ再生されます（設定するまではコンストラクタの `loop` です）。例外は待っているシーケンスで、切り替えるとシーケンスは破棄され、回数はコンストラクタの `loop` に戻ります。
 - **再生区間**: `ss_set_animation_section(start, end)` は、現在のアニメーションの `start` から `end` までのフレームだけを再生します。両端を含むので、両端が同じフレームの区間はその 1 フレームを再生します（最後のフレームでも同じです）。アニメーションの範囲外の値（`-1` など）を渡すと、その側はアニメーションの端になります。両端が範囲内で終わりが始まりより前なら受け付けず、`False` を返し、区間と再生ヘッドはそのままにします。区間は `ss_start_frame()` / `ss_end_frame()` で読み戻せます。区間は現在のアニメーションのもので、次の `ss_set_animation()`、シーケンスが次へ進んだとき、トラック 0 のクロスフェードからは、新しいアニメーション全体を再生します。セーブをロードすると区間も戻ります。
 - **ラベルで指定する再生区間**: `ss_set_animation_section_by_label(start_label, end_label, start_offset=0, end_offset=0)` は、同じ区間の両端を現在のアニメーションの[ラベル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)で指定します。`start_label` のフレームに `start_offset` を足したところから、`end_label` のフレームに `end_offset` を足したところまでで、インスタンスパーツの開始・終了ラベルと同じ規則です。`"_start"` と `"_end"` は、同じ名前のラベルが無ければアニメーションの最初と最後のフレームです。アニメーションに無いラベルを渡したときも `False` を返し、区間と再生ヘッドはそのままにします。`ss_label_table()` は現在のアニメーションのラベルをフレーム順に返します（`ss_label_table("walk")` で別のアニメーション）。`.labels` の各要素が `.name` と `.frame` を持ち、`.start_frame` / `.end_frame` はアニメーション自身の範囲です。
 - **再生の完了**: `ss_is_finished()` は設定したループをすべて再生し終えたかを返します。パルスではなく **状態** で、完了時にラッチされ、次の `ss_play()` / `ss_set_animation()` まで `True` のままです（見ていなかった完了を後から問えます）。`not ss_is_playing()` とは違います — `ss_stop()` でも再生は止まりますがそれは完了ではなく、その 2 つを区別できるのがこれだけです。ループ回数が無限のときは `True` になりません。立ち上がりエッジは `on_animation_finished` コールバックで、シーケンス指定時はどちらも「シーケンス全体が尽きたこと」を指します（個々のクリップではありません）。
-- **再生方向**: `ss_set_playback_direction(direction, style)` は `ssruntime` が公開している 2 つの列挙子 — `DIRECTION_FORWARD` / `DIRECTION_BACKWARD` と `STYLE_NORMAL` / `STYLE_PINGPONG` — を取ります。逆再生は `ss_set_playback_direction(ssruntime.DIRECTION_BACKWARD, ssruntime.STYLE_NORMAL)`、往復再生は `STYLE_PINGPONG` です。生の `0` / `1` ではなくこちらを使ってください。現在の設定は `ss_get_playback_direction()` / `ss_get_playback_style()` で取得できます（往復再生の戻り区間でも、返るのは「設定値」であって進行方向ではありません）。実際の進行方向は `ss_is_playing_forward()` です — **音声はこれでゲートしてください**。逆再生音声は無いため、後ろ向きの脚で跨いだサウンドキーは鳴らすべきものではありません。
+- **再生方向**: `ss_set_playback_direction(direction, style)` は `ssruntime` が公開している 2 つの列挙子 — `DIRECTION_FORWARD` / `DIRECTION_BACKWARD` と `STYLE_NORMAL` / `STYLE_PINGPONG` — を取ります。逆再生は `ss_set_playback_direction(ssruntime.DIRECTION_BACKWARD, ssruntime.STYLE_NORMAL)`、往復再生は `STYLE_PINGPONG` です。生の `0` / `1` ではなくこちらを使ってください。現在の設定は `ss_get_playback_direction()` / `ss_get_playback_style()` で取得できます（往復再生の戻り区間でも、返るのは「設定値」であって進行方向ではありません）。実際の進行方向は `ss_is_playing_forward()` です。逆再生音声は無いため、後ろ向きの脚で跨いだサウンドキーは鳴らすべきものではありません。プレイヤー自身の音声はすでにこれに従っています。イベントから自分で鳴らす音も、これで判定してください。
 - **ループ跨ぎ**: `ss_just_looped()` は直近の update でループ境界を跨いだかどうかを返します。**パルス**であって状態ではないため、跨いだ tick の内側でのみ `True` で、1 tick 遅れて読むと `False` になります。
 - **フレームスキップ**: 既定は**オン**で、処理が詰まった直後は先のフレームへ追いついて時間どおりに再生します（2秒のアニメは常に2秒）。`ss_set_frame_skip_enabled(False)` にすると1描画につき1フレームずつ進み、フレームを飛ばさない代わりに引き伸ばされます。1コマも飛ばしたくない短いエフェクトなどで使ってください。コンストラクタの `frame_skip=False` でも指定できます。
 - **パーツ照会**: `ss_part_transform("part名")` で直近フレームのパーツのローカル変換（x/y/回転/スケール）を取得できます。パーツ照会 API の全体と、表示物をパーツに追従させる方法は下の **パーツトラッキング**（§5）を参照。
@@ -184,9 +190,10 @@ $ ringo.ss_crossfade(0, "walk", 0.3)
 $ ringo.ss_set_track_animation(1, "attack1")
 $ ringo.ss_set_track_loop_count(1, 1)
 
-# ……終わったらフェードアウト
-if ringo.ss_is_track_finished(1):
-    $ ringo.ss_fade_track(1, 0.0, 0.2)
+# ……終わるのを待ってフェードアウト
+while not ringo.ss_is_track_finished(1):
+    $ renpy.pause(0.05, hard=True)
+$ ringo.ss_fade_track(1, 0.0, 0.2)
 ```
 
 - **トラック 0 のクロスフェードは、呼んだ時点で切り替わります。** そこから `ss_get_current_animation()` は入ってくる側の名前を返し、`ss_is_finished()`、`on_animation_finished` / `on_animation_looped`、イベントも入ってくる側のものになります。出ていく側がフェード中に終わっても、プレイヤーは終了になりません。フェード前のアニメーションを `ss_set_animation()` すればそちらに戻れます。フェード先のアニメーションを `ss_set_animation()` しても何も起きず、フェードはそのまま続きます。
@@ -223,20 +230,21 @@ if ringo.ss_is_track_finished(1):
 
 指定したパーツに、ユーザーが用意した表示物（武器・エフェクト・当たり判定の目印など）を毎フレーム追従させる機能です。子はそのパーツの位置で**プレイヤー自身の描画結果に合成**されます。子とその中身はユーザーが所有し、プレイヤーはそれを描画するだけです。またプレイヤーの描画に内包されるので、プレイヤーに掛けた `at` 節・`Transform`・`zoom` はそのまま子にも及びます。
 
-> 子には任意の Ren'Py 表示物を指定できます。画像名でも `"file.png"` でも `Text(...)`・`Solid(...)`・`Transform(...)` でも、別の `SSPlayer` でも構いません。
+> 子には任意の Ren'Py 表示物を指定できます。画像名でも `"file.png"` でも `Text(...)`・`Solid(...)`・`Transform(...)` でも、別の `SSPlayer` でも構いません。子にはプレイヤーの箱全体が渡されるので、`Solid` には `xysize` を、`SSPlayer` には `size=` を付けてください。`size=` を付けると原点が箱の中央に来て、既定の `anchor` がそこをパーツに合わせます。
 
-コンストラクタの `attachments=` に `{パーツ名: 子}` の辞書を渡して設定します。
+コンストラクタの `attachments=` に `{パーツ名: 子}` の辞書を渡して設定します。どの子も下の表の既定値になり、ほかの設定は `ss_attach()`（[スクリプトからの登録](#スクリプトからの登録)）で行います。
 
 ```renpy
+# sword.png はご自身の画像、bone_14 は Ringo の右手のボーン
 image ringo = SSPlayer(
     "ss_assets/Ringo/Ringo.ssab",
-    attachments={"head": Text("！", size=40), "hand_r": "sword.png"},
+    attachments={"head": Text("！", size=40), "bone_14": "sword.png"},
 )
 ```
 
 | 設定 | 説明 |
 |---|---|
-| **part** | 追従対象のパーツ名（SpriteStudio でのパーツ名）。`ss_part_names()` で一覧でき、SpriteStudio Browser (Shift+B) でもパックごとに確認できます |
+| **part** | 追従対象のパーツ名（SpriteStudio でのパーツ名）。`ss_part_names()` で一覧できます |
 | **child** | 追従させる表示物 |
 | **anchor** | 子のどの点をパーツに合わせるか。子のサイズに対する 0〜1 の割合で指定します。`(0.5, 0.5)` で中心（既定）、`(0.5, 1.0)` なら下端がパーツ位置に来ます（持ち物の握り）。回転・拡縮の基準点も兼ねます |
 | **angle** | パーツ自身の回転に加算する固定の回転オフセット（度、時計回りが正）。子の基準の向きをパーツのローカル軸に合わせるために使います |
@@ -250,15 +258,16 @@ image ringo = SSPlayer(
 コンストラクタを使わず、実行時に追加・解除することもできます。
 
 ```renpy
-# 剣を下端（握り）で持たせ、指の向きに沿わせる
-$ sword = ringo.ss_attach("hand_r", "sword.png", anchor=(0.5, 1.0), angle=-90)
+# sword.png と aura.png はご自身の画像
+# 剣を下端（握り）で右手のボーンに持たせ、手の外へ向ける
+$ sword = ringo.ss_attach("bone_14", "sword.png", anchor=(0.5, 1.0), angle=90)
 
 # パーツの拡縮も反映し、hide のフレームでは描画しない
 $ ringo.ss_attach("head", "aura.png", drive_scale=True, on_hide="hide")
 
 # 解除（子を指定 / パーツを指定 / 全解除）
 $ ringo.ss_detach(child=sword)
-$ ringo.ss_detach(part="hand_r")
+$ ringo.ss_detach(part="bone_14")
 $ ringo.ss_clear_attachments()
 ```
 
@@ -276,7 +285,7 @@ $ ringo.ss_clear_attachments()
 
 > 常時追従させるまでもなく「その瞬間のパーツ位置だけ知りたい」場合（弾の発射位置を取るなど）は、 `ss_part_transform()` を直接呼ぶ方が簡潔です。
 
-> **`show <タグ>` は複製を描画します。** `image` で登録した `SSPlayer` は show のたびに複製されるため、コンストラクタに渡した `attachments=` は複製にも引き継がれますが、後から変数に対して `ss_attach()` を呼んでも編集されるのはテンプレート側で、画面に出ているものには効きません。実行中に貼りたい場合はインスタンスを 1 つ保持し、`show expression player as tag` でそのオブジェクト自体を表示してください。
+> **`show <タグ>` は複製を描画します。** `image` で登録した `SSPlayer` は show のたびに複製されるため、コンストラクタに渡した `attachments=` は複製にも引き継がれますが、後から変数に対して `ss_attach()` を呼んでも編集されるのはテンプレート側で、画面に出ているものには効きません。実行中に貼りたい場合はインスタンスを 1 つ保持し、§4 のように `show expression ringo as ringo` でそのオブジェクト自体を表示してください。
 
 ### 追従のタイミングと精度
 
@@ -335,8 +344,8 @@ $ hit = ringo.ss_hit_test_part(20, -150, ["head", "body"])
 - **子はスプライト全体の手前に描画されます。** パーツ間に差し込むことはできないため、子をキャラクターの体の後ろに回すことはできません。
 - パーツ名は、その時点で存在していなくても構いません。現在のアニメーションに無いパーツに対する子は単に描画されず、そのパーツが現れた時点で自動的に追従を始めます。
 - パーツ名は、そのプレイヤー自身が再生しているパックのパーツから解決されます。**インスタンスパーツの内部（子アニメーション）のパーツは指定できません**（インスタンスパーツ自体は指定できます）。
-- 同名のパーツが複数ある場合は、パック内で**最後**のものが使われます。特定のパーツを狙う必要がある場合は SpriteStudio 側で名前を変えてください。
-- **ボーンにバインドされたメッシュ（スキン）パーツには直接追従できません。** ボーンにバインドされたメッシュパーツ（手・顔などの変形パーツ）は、頂点がボーンのスキニングで描かれる一方、パーツ自身の変換はセットアップ時のノード位置（多くはキャラクターのルート付近）に留まります。そのため、こうしたパーツに子を貼ると、対象は画面上の絵ではなくルート付近に吸い寄せられます。その位置に追従させたいときは、SpriteStudio 側でその位置に **NULL パーツ**（ボーンポイント／空パーツ）を 1 つ置き、そのパーツ名を追従先に指定してください。ボーン（armature）やジョイントパーツを指定しても同様に追従できます。`ss_is_part_skinned_mesh("part_name")` でこの種のパーツかどうかを判定でき、`ss_attach` にこうしたパーツを渡すと `log.txt` に一度だけ注意を記録します。ボーンを持たない変形のみ（リジッド）のメッシュは正常に追従でき、この対象にはなりません。
+- 同名のパーツが複数ある場合は、パック内で**最後**のものが使われます。`ss_part_names()` にはその名前が 1 回だけ並ぶので、並び順がパーツインデックスと合わなくなります。特定のパーツを狙う必要がある場合は SpriteStudio 側で名前を変えてください。
+- **ボーンにバインドされたメッシュ（スキン）パーツには直接追従できません。** ボーンにバインドされたメッシュパーツ（手・顔などの変形パーツ）は、頂点がボーンのスキニングで描かれる一方、パーツ自身の変換はセットアップ時のノード位置（多くはキャラクターのルート付近）に留まります。そのため、こうしたパーツに子を貼ると、対象は画面上の絵ではなくルート付近に吸い寄せられます。その位置に追従させたいときは、SpriteStudio 側でその位置に **NULL** か **ボーンポイント** のパーツを 1 つ置き、そのパーツ名を追従先に指定してください。ボーンやジョイントのパーツを指定しても同様に追従できます。Ringo の手・足・耳・しっぽはこのスキンのメッシュなので、上の例では右手のボーン `bone_14` を使っています。`ss_is_part_skinned_mesh("part_name")` でこの種のパーツかどうかを判定でき、`ss_attach` にこうしたパーツを渡すと `log.txt` に一度だけ注意を記録します。ボーンを持たない変形のみ（リジッド）のメッシュは正常に追従でき、この対象にはなりません。
 - **パーツの skew（せん断）は追従先に渡りません。** SpriteStudio では skew はパーツ単位の変形で、子パーツには伝搬しません。追従する子もこの「子パーツ」と同じ扱いなので、せん断したパーツに貼った子はその位置・回転・拡縮にのみ追従し、せん断は乗りません。せん断した*親*の下にある子も、その親のせん断の影響を受けません。これはエディタの挙動と一致します。絵自体はせん断されて描画されますが、追従に渡る姿勢からは skew が除かれます。
 - 1 つのパーツに複数の子を貼ることができ、1 つのプレイヤーが持てる追従の数にも制限はありません。
 - 追従の設定は単純なデータなので、**セーブに保存され、ロールバックしても維持されます**。ロード後に登録し直す必要はありません。
@@ -349,8 +358,6 @@ $ hit = ringo.ss_hit_test_part(20, -150, ["head", "body"])
 パーツ単位のランタイムオーバーライドは、「このパーツを**今**この色に / このセルに / 非表示に」とスクリプトから指示する機能です。オーバーライドはキーフレームやアニメーションのブレンドよりも優先されるので、アニメーションと取り合いになりません。
 
 ```renpy
-$ ringo = SSPlayer("ss_assets/Ringo/Ringo.ssab", animation="wait1")
-
 # パーツを赤く着色（1 = Mul）。通常（画像）パーツに適用されます。
 $ ringo.ss_set_part_color_override("apple", "#f00", blend_op=1)
 
@@ -384,7 +391,7 @@ $ ringo.ss_clear_all_part_overrides()
 
 ```renpy
 $ print(ringo.ss_cellmap_names())       # → ["Ringo", ...]
-$ print(ringo.ss_cell_names("Ringo"))   # → ["effect3", ...]
+$ print(ringo.ss_cell_names("Ringo"))   # → ["eye2", "eye3", ...]
 ```
 
 > **パーツインデックスの使い方について**: パーツインデックスは同一アセット（同じ `.ssab`）内では安定しているので、頻繁にオーバーライドするなら `ss_find_part_index()` で一度パーツ名をパーツインデックスに解決して、そのインデックスを使い回すことを推奨します。
@@ -414,7 +421,7 @@ $ print(ringo.ss_cell_names("Ringo"))   # → ["effect3", ...]
 
 ### 注意点
 
-- **カラー**は通常パーツ、**セル**は通常パーツとマスクパーツに適用されます。それ以外の種別のパーツでは黙って無視されます（呼び出し自体は `True` を返します）。
+- **カラー**は通常パーツ、**セル**は通常パーツとマスクパーツに適用されます。それ以外の種別のパーツでは黙って無視されます（呼び出し自体は `True` を返します）。Ringo では `body`・`apple`・目・鼻・眉が通常パーツで、`head`・耳・手・足・しっぽはメッシュパーツです。
 - 色はオーサリングされたパーツカラーと同じ 8bit sRGB 空間として解釈され、アルファはランタイム側で pre-multiply されます。自前で変換せず、オーサリングどおりの色を渡してください。
 - セルオーバーライドは設定時に解決されるため、存在しないセルマップ名 / セル名はその場で失敗します（`False` を返します）。
 - オーバーライドは、アニメーションを変えたあとも優先モードに従って残るので、意図に合った優先モードを選んでください。
@@ -435,9 +442,7 @@ $ print(ringo.ss_cell_names("Ringo"))   # → ["effect3", ...]
 これは上記のパーツオーバーライドとは別物です。*セル*オーバーライドは**1つのパーツ**を同じテクスチャの別セルに差し替えますが、テクスチャ差し替えは、そのテクスチャが描画される箇所すべてで**テクスチャ全体**を差し替えます。
 
 ```renpy
-$ ringo = SSPlayer("ss_assets/Ringo/Ringo.ssab", animation="wait1")
-
-# "Ringo" セルマップの代わりに別アトラスをバインド。
+# "Ringo" セルマップの代わりに、Ringo.png を塗り替えた画像（ご自身のもの）をバインド。
 $ ringo.ss_set_cellmap_texture("Ringo", "ss_assets/Ringo/Ringo_night.png")
 
 # パック本来のアトラスに戻す。
@@ -450,7 +455,7 @@ $ ringo.ss_set_cellmap_texture("Ringo", None)
 | `ss_set_cellmap_texture(name, texture)` | `name` がバインドするアトラスを差し替える。`texture` は任意の displayable（画像名 / `"file.png"` / Displayable）。`None` で元に戻す |
 | `ss_get_cellmap_texture(name)` | 現在 `name` を上書きしている displayable。未上書きなら `None` |
 
-`name` は**セルマップ名**（`.ssce` を付けない、例 `"Ringo"`）または**テクスチャのファイル名**（例 `"common.png"`）です。有効な名前は `ss_texture_names()` で列挙できます。未知の名前は `False` を返します。
+`name` は**セルマップ名**（`.ssce` を付けない、例 `"Ringo"`）か、テクスチャ変更でアニメーションが切り替える画像の**ファイル名**（例 `"common.png"`）です。セルマップ自身の画像のファイル名ではありません。有効な名前は `ss_texture_names()` で列挙でき、未知の名前は `False` を返します。`Ringo_tyu` のようにインスタンスパーツだけでできたパックには、差し替えられる名前がありません。
 
 ### 注意点
 
@@ -463,7 +468,7 @@ $ ringo.ss_set_cellmap_texture("Ringo", None)
 ---
 
 ## 8. アニメーションイベント（ユーザーデータ / シグナル）の処理
-SpriteStudio側で設定した「ユーザーデータ」や「シグナル」の情報をRen'Py側で受け取ることができます。これにより、特定のフレームで効果音を鳴らしたり、スクリプトの進行を同期させたりすることが可能です。
+SpriteStudio のタイムラインに置いた[ユーザーデータやシグナル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)を Ren'Py 側で受け取ることができます。これにより、特定のフレームで効果音を鳴らしたり、スクリプトが読む変数を設定したりできます。
 
 ### コールバック（イベント駆動）による受け取り
 `SSPlayer` のインスタンス生成時に、各イベントに対応した関数を渡すことで、特定のタイミングで処理を発火させることができます。
@@ -477,9 +482,11 @@ init python:
         print("アニメーションが最後まで再生されました")
 ```
 ```renpy
-# コールバックを登録して再生
+# コールバックを登録して 1 回再生。Boss.ssab はシグナルのキーを持つご自身のパックの例
+# （Ringo にはありません）。
 image boss = SSPlayer(
     "ss_assets/Boss/Boss.ssab",
+    loop=1,
     on_signal=my_signal_handler,
     on_animation_finished=my_finish_handler
 )
@@ -499,19 +506,19 @@ image boss = SSPlayer(
 > [!NOTE]
 > **[アニメーションのブレンド](#mixing-animations)中のイベント。** イベントはそれぞれ 1 つのアニメーションから出ていて、それを出したアニメーションのハンドルを `source` に持っています（`ss_track_main_source()` / `ss_add_track_source()` が返すものと同じハンドルです）。既定でイベントを出すのはトラック 0 のアニメーションだけです。トラック 0 のクロスフェードでは、それは入ってくる側で、フェードの最初のフレームから出します。出ていく側はフェードの開始と同時に出さなくなるので、フェード中に出ていく側が通過するイベントは報告されません（イベントを数えているゲームでは差が出ます）。`ss_set_track_outgoing_event_threshold(0, 0.5)` にすると、トラック 0 のフェードの前半は出ていく側も出します（設定は残ります）。重ねたアニメーションに出させるには `ss_set_source_event_threshold(handle, 0.0)` を使います。
 
-※ ポーリングベース（`ss_poll_events()`）での受け取り方については、デモプロジェクトの [`scene_viewer.rpy`](https://github.com/cri-middleware/SSPlayerForRenPy/blob/HEAD/game/scene_viewer.rpy) 内 `ss_drain_events()` などの実装をご参照ください。
+スクリプトの側から読むときは `ss_poll_events()` を呼びます。前回の呼び出しからの出来事をフレームごとに返し、それぞれが `.frame_index`・`.users`・`.signals`・`.audios` を持ちます。デモの [`scene_viewer.rpy`](https://github.com/cri-middleware/SSPlayerForRenPy/blob/HEAD/game/scene_viewer.rpy) は `ss_drain_events()` でこれを読んでいます。
 
 ---
 
 ## 9. 便利機能
 
 ### 一発再生を手軽に（`ss_play_once`）
-任意の `.ssab` を一度だけ再生（エフェクトでも全画面カットシーンでも）。`wait=True` で再生し終わるまで待ってから自動で消します。待たずに出したものは、`ss_play_once` が返すタグ（`tag=` を渡したならそのタグ）を `ss_hide_once(tag)` に渡して消せます。
+任意の `.ssab` を一度だけ再生（エフェクトでも全画面カットシーンでも）。`wait=True` で再生し終わるまで待ってから自動で消します（`pause` と同じく、クリックすると待ちは早く終わります）。待たずに出したものは、`ss_play_once` が返すタグ（`tag=` を渡したならそのタグ）を `ss_hide_once(tag)` に渡して消せます。
 ```renpy
 $ ss_play_once("ss_assets/ParticleEffect/e038.ssab", "hit",
                at=Transform(xcenter=640, ycenter=360), wait=True)
 ```
-`ss_duration("…/Ringo.ssab", "attack1")` はそのアニメ1周の秒数を返すので、表示中キャラの「再生して待つ」は `show ringo attack` ＋ `$ renpy.pause(ss_duration(...))` で書けます。
+`ss_duration("ss_assets/Ringo/Ringo.ssab", "attack1")` はそのアニメ1周の秒数を返すので、表示中キャラの「再生して待つ」は `show ringo attack1` ＋ `$ renpy.pause(ss_duration(...))` で書けます。
 
 ### 動作確認（診断）
 開発者モードでは起動時に`[SSPlayer] native runtime loaded | N pack(s): …` がログ出力されます。コンソール（Shift+O）で `ss_diagnostics()` を呼ぶと、ランタイムの状態と検出済みパック一覧を確認できます。`.ssab` が読めない場合は、パス（`game/` からの相対）を含む分かりやすいエラーになります。
@@ -520,7 +527,7 @@ $ ss_play_once("ss_assets/ParticleEffect/e038.ssab", "hit",
 
 ## 10. SpriteStudio Browser (Shift+B)：一覧・プレビュー・スニペット生成
 
-開発者モードで **Shift+B** を押すと **SpriteStudio Browser** が開きます。「どのパックを、どう再生すればいいのか？」を数クリックで解決する組み込みインスペクタです。開発者モード限定（リリースビルドではホットキーが無効）で、実行中のゲームにオーバーレイ表示されるため、いつでも呼び出せます。
+開発者モードで **Shift+B** を押すと **SpriteStudio Browser** が開きます。「どのパックを、どう再生すればいいのか？」を数クリックで解決する組み込みインスペクタです。開発者モード限定（リリースビルドではホットキーが無効）で、実行中のゲームにオーバーレイ表示されるため、ストーリーのどこでも呼び出せます。メインメニューとゲームメニューでは Ren'Py がオーバーレイを隠すので開けません。
 
 > [!TIP]
 >
@@ -541,7 +548,7 @@ $ ss_play_once("ss_assets/ParticleEffect/e038.ssab", "hit",
 
 ### Auto Importer と連動する
 
-新しいパックを取り込むのに再起動は不要です。`SpriteStudio_Source/` に新規プロジェクトを置けば、次のリロードで [Auto Importer](import.md) が変換して索引を更新します。[ホットリロード](import.md#ホットリロード)がオンなら（起動ごとに **Shift+R** を 1 回）、そのリロードも自動で走ります。ブラウザを開き直せば（**Shift+B**）、新しいパックが一覧に現れ、その場でプレビューできます。
+前回ゲームを読み込んだときに `SpriteStudio_Source/` にプロジェクトがあれば、新しいパックを取り込むのに再起動は不要です。`SpriteStudio_Source/` に新規プロジェクトを置けば、次のリロードで [Auto Importer](import.md) が変換して索引を更新します。[ホットリロード](import.md#ホットリロード)がオンなら（起動ごとに **Shift+R** を 1 回）、そのリロードも自動で走ります。ブラウザを開き直せば（**Shift+B**）、新しいパックが一覧に現れ、その場でプレビューできます。
 
 > [!TIP]
 >

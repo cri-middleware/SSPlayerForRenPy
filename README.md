@@ -43,8 +43,8 @@ You need **Ren'Py 8.x** (the Python 3 line), and a project made in **SpriteStudi
    `game/` folder.
 2. **Convert**: Make a `SpriteStudio_Source/` folder in your project's root, beside `game/`, and
    copy your SpriteStudio project into it — the whole folder, not the `.sspj` alone. Select the
-   project in the Ren'Py launcher and press **Launch Project**: before the game starts, the project is converted into
-   `game/ss_assets/<project>/`. (The launcher starts games in developer mode, which the
+   project in the Ren'Py launcher and press **Launch Project**: before the game starts, your SpriteStudio project is converted into
+   `game/ss_assets/<project>/`, one `.ssab` for each of its animation files (`.ssae`) beside the images they use. (The launcher starts games in developer mode, which the
    converter needs; a game you ship never converts.)
 
    ```
@@ -68,7 +68,7 @@ You need **Ren'Py 8.x** (the Python 3 line), and a project made in **SpriteStudi
            └── …
    ```
 
-3. **Show**: Every converted pack is already an image, named after its `.ssab` in lower case,
+3. **Show**: Every converted `.ssab` (a *pack*) is already an image, named after the file in lower case,
    with its animations as attributes. In `game/script.rpy`, put `show ringo wait1` where a new project
    has `show eileen happy`:
 
@@ -80,8 +80,10 @@ You need **Ren'Py 8.x** (the Python 3 line), and a project made in **SpriteStudi
        show ringo wait1
    ```
 
+   Launch the project again, and Ringo idles at the bottom centre.
+
    Not sure of a name? Press **Shift+B** in the running game: the SpriteStudio Browser lists every pack
-   and animation, plays them, and copies a snippet to paste.
+   and animation, plays them, and saves a ready-to-paste snippet to `ss_snippets.txt` in your project folder.
 
 No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — the page is in Japanese, the downloads are not. [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character to start with. To make your own, you use SpriteStudio itself — see [its site](https://www.webtech.co.jp/eng/spritestudio/).
 

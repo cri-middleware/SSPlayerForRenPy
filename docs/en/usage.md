@@ -3,12 +3,12 @@
 This guide goes from showing an animation in a scene to standing images, talking characters, screens, effects and event callbacks.
 
 > [!NOTE]
-> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
+> SpriteStudio's own terms, such as part, cellmap, animation pack, label, user data and signal, are explained in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
 
 ---
 
 ## 1. Showing It in a Scene (`show`)
-Every converted pack is already an image, the way Ren'Py makes one of every file under `images/`: `ss_assets/Ringo/Ringo.ssab` shows with `show ringo`, and each of its animations is an attribute — `show ringo wait1`. The Interactive Director (**D** in developer mode) lists these images with their animations, and picking another animation there replaces the one shown.
+Every converted pack — one `.ssab` for each animation file (`.ssae`) of your project — is already an image, the way Ren'Py makes one of every file under `images/`: `ss_assets/Ringo/Ringo.ssab` shows with `show ringo`, and each of its animations is an attribute — `show ringo wait1`. The Interactive Director (**D** in developer mode) lists these images with their animations, and picking another animation there replaces the one shown.
 
 ```renpy
 label start:
@@ -19,14 +19,14 @@ label start:
 > Not sure which pack or animation to use? Open the **SpriteStudio Browser** with **Shift+B** in developer mode to browse every `.ssab`, preview animations live, and copy a ready-to-paste snippet. See the **SpriteStudio Browser** section (§10) below.
 
 ### Standing Images (`image` statement and Character integration)
-By combining it with Ren'Py's `image` statement, it functions powerfully as a **character standing image** (tachie) in visual novels. Using the `aliases` argument, you can link Ren'Py attribute names to SpriteStudio motion names.
+By combining it with Ren'Py's `image` statement, it functions powerfully as a **character standing image** (tachie) in visual novels. Using the `aliases` argument, you can link Ren'Py attribute names to SpriteStudio animation names.
 
 ```renpy
 # Character definition (specify the .ssab path)
 image ringo = SSPlayer(
     "ss_assets/Ringo/Ringo.ssab",
     aliases={
-        "idle": "wait1",    # When 'idle' is called, play the 'wait1' motion
+        "idle": "wait1",    # When 'idle' is called, play the 'wait1' animation
         "happy": "joy",
         "walk": "walk",
         "attack": ["attack1", "wait1"] # Pass a list to play them sequentially!
@@ -36,10 +36,10 @@ image ringo = SSPlayer(
 define r = Character("Ringo", image="ringo")
 
 label start:
-    # Show default standing image (idle motion) at the bottom centre
+    # Show default standing image (idle animation) at the bottom centre
     show ringo idle
 
-    r happy "The motion switches just by changing the attribute!"
+    r happy "The animation switches just by changing the attribute!"
 
     # Make them walk by combining with Transform
     show ringo walk at left
@@ -77,7 +77,8 @@ label start:
     ringo "Hi. It stays on 'talk' while speaking, and returns to 'idle' when finished."
 ```
 
-- The image tag is the lowercased file stem of the `.ssab` (e.g., `"ringo"`). You can override it with `tag=`.
+- The image tag is the lowercased file stem of the `.ssab` (e.g., `"ringo"`). You can override it with `tag=`. `SSCharacter` registers that image itself, so use it in place of an `image ringo` statement, not beside it.
+- The name shown is the file stem (`Ringo`); `who=` gives another. Other keyword arguments go to `Character` (`who_color=`, say).
 - You can also pass `aliases=` (for emotions, etc.) and `size=` (see [Size and Placement](#size-and-placement)).
 - By default the talk animation starts when the line appears (`show_done`) and plays until the line is dismissed (`end`). For lip-sync that stops when the text finishes typing, pass `stop=("slow_done", "end")`. `start` / `stop` take Character callback event names.
 
@@ -108,7 +109,7 @@ A player you keep in a variable is the one on screen: after `default ringo = SSP
 
 ### Basic Parameters
 - **1st Argument**: The path to the `.ssab` to play (relative to `game/`, e.g. `"ss_assets/Ringo/Ringo.ssab"`). Because the `.ssab` and its textures and external instance packs live together, this is enough to resolve the related resources. **You can also load an `.ssab` from an `.rpa` archive** (via the Ren'Py loader).
-- **`animation` (Optional)**: The name of the animation to play initially. If omitted, the first animation in the data is played. **If you pass a non-existent name, it will result in an error** (with a list of valid animation names) on the first display. Lint (`renpy.sh . lint`, or **Check Script (Lint)** in the launcher) reports it before that for a player in an `image` or a `define`, along with a `.ssab` path that does not load and an image attribute that names no animation.
+- **`animation` (Optional)**: The name of the animation to play initially. If omitted, the first animation in the data is played. A list plays its animations in turn — a *sequence* — as several attributes do, and `loop` then counts the last one. **If you pass a non-existent name, it will result in an error** (with a list of valid animation names) on the first display. Lint (`renpy.sh . lint`, or **Check Script (Lint)** in the launcher) reports it before that for a player in an `image` or a `define`, along with a `.ssab` path that does not load and an image attribute that names no animation.
 - **`loop` (Optional)**: Playback count. `-1` (default) for infinite loop, `1` for a single play, `N` for N plays. `0` is a synonym for `-1` (infinite), not "do not play".
 - **`speed` (Optional)**: Playback speed multiplier (default `1.0`).
 - **`size` (Optional)**: A `(w, h)` box (or a single number for a square) to use in place of the canvas, with the animation's origin at the box's centre. You rarely need it — see below.
@@ -146,28 +147,33 @@ label battle:
 ---
 
 ## 4. Dynamic Control from Python
-You can switch animations directly from Python (scripts) or retrieve information depending on the game logic.
+You can switch animations directly from Python (scripts) or retrieve information depending on the game logic. The calls go to a player you keep in a variable and show yourself — `show ringo` shows a copy of the image, which no call reaches. The samples from here on call that player `ringo`:
 
 ```renpy
-$ player = SSPlayer("ss_assets/Ringo/Ringo.ssab")
+default ringo = SSPlayer("ss_assets/Ringo/Ringo.ssab")
 
-# Get a list of all included animation names
-$ anim_names = player.ss_animation_names()
+label start:
+    show expression ringo as ringo
 
-# Get the currently playing animation name
-$ current_anim = player.ss_get_current_animation()
+    # Get a list of all included animation names
+    $ anim_names = ringo.ss_animation_names()
 
-# Switch to an arbitrary animation (switch + cue -> play)
-$ player.ss_play("run")
+    # Get the currently playing animation name
+    $ current_anim = ringo.ss_get_current_animation()
+
+    # Switch to an arbitrary animation (switch + cue -> play)
+    $ ringo.ss_play("run")
 ```
 
-- **Separation of Switching and Playback**: `ss_set_animation("run")` only switches to the animation and cues it; it does not start playing. `ss_play()` starts the playback.
+Switch it with these calls rather than `show ringo walk`: an attribute shows the image `ringo` in its place, and the player you kept leaves the screen.
+
+- **Separation of Switching and Playback**: `ss_set_animation("run")` only switches to the animation and cues it on its first frame; a player that was playing stops there. `ss_play()` starts the playback.
 - **Switching is cheap**: everything the `.ssab` needs — textures included — is loaded in one go when the sprite is first shown, so `ss_set_animation()` is light enough to call every frame (there is no per-animation loading).
 - **Playback Control**: `ss_pause()` / `ss_resume()` / `ss_stop()` (the playhead **stays where it stands** — `ss_stop()` does not rewind; `ss_play()` is what returns to the head), frame control `ss_set_frame_no()` / `ss_get_frame_no()`, speed `ss_set_speed_scale()`, and looping `ss_set_loop_count()` are available. The loop count is the player's setting, like the speed: it stays across `ss_set_animation()`, so the animation you switch to plays that many times too (until then it is the constructor's `loop`). Only a pending sequence is the exception — switching drops it, and the count goes back to the constructor's `loop`.
 - **Playback Section**: `ss_set_animation_section(start, end)` plays only frames `start` to `end` of the current animation, both included, so a section whose ends are the same frame — the last one included — plays that frame. An end outside the animation, such as `-1`, is the animation's edge on that side. An end before the start, both inside the animation, is refused: the call returns `False`, and the section and the playhead stay as they were. `ss_start_frame()` / `ss_end_frame()` read the section back. It belongs to the current animation: the next `ss_set_animation()`, a sequence moving on or a crossfade on track 0 plays the whole of the new one. A loaded save puts it back.
 - **Section by Label**: `ss_set_animation_section_by_label(start_label, end_label, start_offset=0, end_offset=0)` sets the same section with its ends named by [labels](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the current animation — from `start_label`'s frame plus `start_offset` to `end_label`'s frame plus `end_offset`, the rule an Instance part's start and end labels follow. `"_start"` and `"_end"` are the animation's first and last frame, unless it has a label of that name. A label the animation lacks returns `False` too, and the section and the playhead stay as they were. `ss_label_table()` lists the current animation's labels in frame order (`ss_label_table("walk")` another animation's): each of its `.labels` has a `.name` and a `.frame`, and `.start_frame` / `.end_frame` are the animation's own range.
 - **Playback finished**: `ss_is_finished()` reports whether every configured loop has played. A **state**, not a pulse — it latches on completion and stays true until the next `ss_play()` / `ss_set_animation()`, so a screen can ask about a completion it did not witness. It is not `not ss_is_playing()`: `ss_stop()` also stops playing but is not a completion, and this is what tells the two apart. Never true under an infinite loop count. The rising edge is the `on_animation_finished` callback; with a sequence, both describe the sequence being spent rather than each clip in it.
-- **Playback Direction**: `ss_set_playback_direction(direction, style)` takes the two enumerators `ssruntime` exports — `DIRECTION_FORWARD` / `DIRECTION_BACKWARD` and `STYLE_NORMAL` / `STYLE_PINGPONG` — so reverse is `ss_set_playback_direction(ssruntime.DIRECTION_BACKWARD, ssruntime.STYLE_NORMAL)` and ping-pong is `STYLE_PINGPONG`. Prefer them to the bare `0` / `1`. Read the current setting back with `ss_get_playback_direction()` / `ss_get_playback_style()` — these report the *setting*, not the instantaneous heading, so a ping-pong return leg still reads forward. `ss_is_playing_forward()` is the actual heading — **gate audio on it**: SpriteStudio has no reverse audio, so a sound key crossed on a backward leg is not meant to sound.
+- **Playback Direction**: `ss_set_playback_direction(direction, style)` takes the two enumerators `ssruntime` exports — `DIRECTION_FORWARD` / `DIRECTION_BACKWARD` and `STYLE_NORMAL` / `STYLE_PINGPONG` — so reverse is `ss_set_playback_direction(ssruntime.DIRECTION_BACKWARD, ssruntime.STYLE_NORMAL)` and ping-pong is `STYLE_PINGPONG`. Prefer them to the bare `0` / `1`. Read the current setting back with `ss_get_playback_direction()` / `ss_get_playback_style()` — these report the *setting*, not the instantaneous heading, so a ping-pong return leg still reads forward. `ss_is_playing_forward()` is the actual heading. SpriteStudio has no reverse audio, so a sound key crossed on a backward leg is not meant to sound: the player's own sounds already follow this, and a sound you play yourself from an event should check it too.
 - **Loop boundary**: `ss_just_looped()` reports whether the last update crossed one. A **pulse**, not a state — true only inside the tick that crossed, so reading it a tick late reads false.
 - **Frame Skip**: on by default, so playback follows the clock — after a stall it catches up by skipping ahead, and a 2-second animation always takes 2 seconds. `ss_set_frame_skip_enabled(False)` advances exactly one frame per rendered frame instead: nothing is skipped, and a stall stretches the animation. Use it when every frame must be seen (a short effect, a frame-counted cutscene). Also available as the constructor argument `frame_skip=False`.
 - **Part Query**: `ss_part_transform("part_name")` retrieves the local transform (x/y/rotation/scale) of the part for the most recent frame. For the whole part-query set, and for making a displayable follow a part, see the **Part Tracking** section (§5) below.
@@ -184,9 +190,10 @@ $ ringo.ss_crossfade(0, "walk", 0.3)
 $ ringo.ss_set_track_animation(1, "attack1")
 $ ringo.ss_set_track_loop_count(1, 1)
 
-# ...and fade it out once it has finished
-if ringo.ss_is_track_finished(1):
-    $ ringo.ss_fade_track(1, 0.0, 0.2)
+# ...wait for it to finish, and fade it out
+while not ringo.ss_is_track_finished(1):
+    $ renpy.pause(0.05, hard=True)
+$ ringo.ss_fade_track(1, 0.0, 0.2)
 ```
 
 - **A crossfade on track 0 switches at the call.** From then on `ss_get_current_animation()` names the incoming animation, and `ss_is_finished()`, `on_animation_finished` / `on_animation_looped` and the events describe it — the outgoing animation running out during the fade does not finish the player. `ss_set_animation()` of the animation you faded away from switches back to it; `ss_set_animation()` of the one you faded to does nothing, and the fade carries on.
@@ -223,20 +230,21 @@ The settings read back through the matching `ss_get_*` (`ss_is_track_frame_skip_
 
 A feature that makes a displayable you provide (a weapon, an effect, a hit marker) follow a specified part every frame. The child is **composited into the player's own render** at the part's position. You own the child and its contents; the player only draws it — and because it rides inside the player's render, any `at` clause, `Transform`, or `zoom` applied to the player carries the child along with it.
 
-> The child can be any Ren'Py displayable: an image name, a `"file.png"`, a `Text(...)`, a `Solid(...)`, a `Transform(...)` — even another `SSPlayer`.
+> The child can be any Ren'Py displayable: an image name, a `"file.png"`, a `Text(...)`, a `Solid(...)`, a `Transform(...)` — even another `SSPlayer`. It is offered the player's whole box, so give a `Solid` an `xysize`, and an `SSPlayer` a `size=`, which puts its origin at the centre the default `anchor` pins to the part.
 
-Configure it by passing `attachments=` to the constructor, as a `{part_name: child}` dict.
+Configure it by passing `attachments=` to the constructor, as a `{part_name: child}` dict. Each child gets the defaults in the table below; `ss_attach()` ([Registering from a Script](#registering-from-a-script)) sets the others.
 
 ```renpy
+# sword.png is an image of your own; bone_14 is a bone in Ringo's right hand
 image ringo = SSPlayer(
     "ss_assets/Ringo/Ringo.ssab",
-    attachments={"head": Text("!", size=40), "hand_r": "sword.png"},
+    attachments={"head": Text("!", size=40), "bone_14": "sword.png"},
 )
 ```
 
 | Setting | Description |
 |---|---|
-| **part** | The name of the part to follow (the part's name in SpriteStudio). `ss_part_names()` lists them, and the SpriteStudio Browser (Shift+B) shows them per pack |
+| **part** | The name of the part to follow (the part's name in SpriteStudio). `ss_part_names()` lists them |
 | **child** | The displayable to make follow |
 | **anchor** | Which point of the child is pinned to the part, as a 0–1 fraction of its size. `(0.5, 0.5)` centers it (default); `(0.5, 1.0)` puts its bottom edge on the part — the grip of a held item. This is also the rotation / scale pivot |
 | **angle** | A fixed rotation offset in degrees (clockwise-positive) added on top of the part's own rotation, so the child's rest orientation lines up with the part's local axis |
@@ -250,15 +258,16 @@ image ringo = SSPlayer(
 Attachments can also be added and removed at runtime instead of through the constructor.
 
 ```renpy
-# Grip the sword by its bottom edge and lay it along the fingers
-$ sword = ringo.ss_attach("hand_r", "sword.png", anchor=(0.5, 1.0), angle=-90)
+# sword.png and aura.png are images of your own.
+# Grip the sword by its bottom edge at the right hand's bone, turned to point out of the hand
+$ sword = ringo.ss_attach("bone_14", "sword.png", anchor=(0.5, 1.0), angle=90)
 
 # Also reflect the part's scale, and stop drawing on hidden frames
 $ ringo.ss_attach("head", "aura.png", drive_scale=True, on_hide="hide")
 
 # Remove (by child, by part, or all of them)
 $ ringo.ss_detach(child=sword)
-$ ringo.ss_detach(part="hand_r")
+$ ringo.ss_detach(part="bone_14")
 $ ringo.ss_clear_attachments()
 ```
 
@@ -276,7 +285,7 @@ $ ringo.ss_clear_attachments()
 
 > When you only need the part's position at a single moment (a projectile spawn point, for example) rather than continuous following, calling `ss_part_transform()` directly is simpler.
 
-> **`show <tag>` draws a copy.** An `SSPlayer` registered with `image` is duplicated every time it is shown, so `attachments=` given to the constructor does carry into the copy — but a later `ss_attach()` on the variable you kept edits the template, not what is on screen. To attach while the game runs, keep one instance and show that object with `show expression player as tag`.
+> **`show <tag>` draws a copy.** An `SSPlayer` registered with `image` is duplicated every time it is shown, so `attachments=` given to the constructor does carry into the copy — but a later `ss_attach()` on the variable you kept edits the template, not what is on screen. To attach while the game runs, keep one instance and show that object with `show expression ringo as ringo`, as in §4.
 
 ### Timing and Accuracy
 
@@ -335,8 +344,8 @@ Design around it like this:
 - **Children draw in front of the whole sprite.** They cannot be inserted between parts, so a child cannot be made to pass behind the character's body.
 - The part name does not have to exist yet. A child registered for a part that is not in the current animation is simply not drawn, and starts riding on its own once the part appears.
 - Part names resolve against the parts of the pack the player itself is playing. **Parts inside an Instance part (the child animation) cannot be specified** (the Instance part itself can).
-- If several parts share a name, the **last** one in the pack is used. Rename duplicates in SpriteStudio when you need a specific one.
-- **A bone-skinned mesh part cannot be followed directly.** A mesh part bound to bones (a deforming part such as a hand or a face) has its vertices drawn by bone skinning, while the part's own transform stays at its setup node position — usually near the character root. So attaching a child to such a part makes the child snap near the root rather than onto the visible art. To follow that spot, add a **NULL part** (a bone-point / empty part) at it in SpriteStudio and target that part's name instead; a bone (armature) or joint part works the same way. `ss_is_part_skinned_mesh("part_name")` reports whether a part is one of these — and `ss_attach` logs a one-time note (in `log.txt`) when it is handed such a target. A deform-only (rigid) mesh, which has no bones, follows fine and is not flagged.
+- If several parts share a name, the **last** one in the pack is used, and `ss_part_names()` lists the name once, so its positions stop matching part indices. Rename duplicates in SpriteStudio when you need a specific one.
+- **A bone-skinned mesh part cannot be followed directly.** A mesh part bound to bones (a deforming part such as a hand or a face) has its vertices drawn by bone skinning, while the part's own transform stays at its setup node position — usually near the character root. So attaching a child to such a part makes the child snap near the root rather than onto the visible art. To follow that spot, add a **NULL** or **BonePoint** part at it in SpriteStudio and target that part's name instead; a bone or joint part works the same way. Ringo's hands, legs, ears and tail are skinned meshes, which is why the samples above use `bone_14`, a bone in its right hand. `ss_is_part_skinned_mesh("part_name")` reports whether a part is one of these — and `ss_attach` logs a one-time note (in `log.txt`) when it is handed such a target. A deform-only (rigid) mesh, which has no bones, follows fine and is not flagged.
 - **A part's skew is not carried to its follower.** SpriteStudio applies skew (shear) as a per-part deform that is *not* passed down to a part's children, and a follower behaves like a child — so a follower pinned to a sheared part rides its position, rotation and scale without the shear, and one under a sheared *parent* is unaffected by that parent's shear. This matches the editor. The art itself still draws sheared; only the pose a follower receives leaves skew out.
 - Several children can ride the same part, and one player can carry as many attachments as you like.
 - Attachments are plain data, so they are **saved with the game and survive rollback** — there is no re-registration step after a load.
@@ -349,8 +358,6 @@ Design around it like this:
 Per-part runtime overrides let a script say "make this part this color / this cell / hidden **now**". An override wins over both the keyframe and any animation blending, so it does not have to fight the animation.
 
 ```renpy
-$ ringo = SSPlayer("ss_assets/Ringo/Ringo.ssab", animation="wait1")
-
 # Tint a part red (1 = Mul). Applies to normal (image) parts.
 $ ringo.ss_set_part_color_override("apple", "#f00", blend_op=1)
 
@@ -384,7 +391,7 @@ The cellmap / cell names you can pass to a cell override are enumerated from the
 
 ```renpy
 $ print(ringo.ss_cellmap_names())       # -> ["Ringo", ...]
-$ print(ringo.ss_cell_names("Ringo"))   # -> ["effect3", ...]
+$ print(ringo.ss_cell_names("Ringo"))   # -> ["eye2", "eye3", ...]
 ```
 
 > **On using part indices**: Part indices are stable within one asset (the same `.ssab`), so if you set overrides frequently, resolve the name once with `ss_find_part_index()` and reuse that index.
@@ -414,7 +421,7 @@ Part Color and cell overrides conflict with the animation, so they take a `prior
 
 ### Notes
 
-- **Color** applies to normal parts, **cell** to normal and mask parts; other part types silently ignore the override (the call still returns `True`).
+- **Color** applies to normal parts, **cell** to normal and mask parts; other part types silently ignore the override (the call still returns `True`). In Ringo, `body`, `apple`, the eyes, the nose and the brows are normal parts; `head`, the ears, hands, legs and tail are mesh parts.
 - Colors are interpreted in the same 8-bit sRGB space as the authored Part Color, and alpha is pre-multiplied by the runtime — pass the color as authored, without converting it yourself.
 - A cell override is resolved when you set it, so an unknown cellmap / cell name fails immediately (returns `False`).
 - An override lasts across animation changes as its priority mode says, so pick the mode that expresses what you want.
@@ -435,9 +442,7 @@ Swap the texture an animation samples from — **at runtime, from your script** 
 This is different from the Part Overrides above. A *cell* override repoints **one part** to a different cell of the same texture; a texture replacement swaps **the whole texture** wherever it is drawn.
 
 ```renpy
-$ ringo = SSPlayer("ss_assets/Ringo/Ringo.ssab", animation="wait1")
-
-# Bind a different atlas in place of the "Ringo" cellmap.
+# Bind a re-coloured copy of Ringo.png (an image of your own) in place of the "Ringo" cellmap.
 $ ringo.ss_set_cellmap_texture("Ringo", "ss_assets/Ringo/Ringo_night.png")
 
 # Restore the pack's own atlas.
@@ -450,7 +455,7 @@ $ ringo.ss_set_cellmap_texture("Ringo", None)
 | `ss_set_cellmap_texture(name, texture)` | Replace the atlas `name` binds; `texture` is any displayable (an image name, `"file.png"`, or a Displayable). `None` restores the original |
 | `ss_get_cellmap_texture(name)` | The displayable currently overriding `name`, or `None` when it is not overridden |
 
-The `name` is a **cellmap name** (written without `.ssce`, e.g. `"Ringo"`) or a **texture file name** (e.g. `"common.png"`); enumerate the valid ones with `ss_texture_names()`. An unknown name returns `False`.
+The `name` is a **cellmap name** (written without `.ssce`, e.g. `"Ringo"`), or the **file name** of an image the animation switches to with a texture change (e.g. `"common.png"`) — not the file name of a cellmap's own image. `ss_texture_names()` lists the valid ones, and an unknown name returns `False`. A pack made only of Instance parts, such as `Ringo_tyu`, has none.
 
 ### Notes
 
@@ -463,7 +468,7 @@ The `name` is a **cellmap name** (written without `.ssce`, e.g. `"Ringo"`) or a 
 ---
 
 ## 8. Handling Animation Events (User Data / Signals)
-You can receive information on "User Data" and "Signals" configured on the SpriteStudio side within Ren'Py. This makes it possible to play sound effects on specific frames or synchronize script progression.
+You can receive the [User Data and Signals](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) keyed on the timeline in SpriteStudio within Ren'Py. This makes it possible to play sound effects on specific frames, or to set a variable your script reads.
 
 ### Receiving via Callbacks (Event-Driven)
 By passing corresponding functions during the `SSPlayer` instance creation, you can trigger logic at specific timings.
@@ -477,9 +482,11 @@ init python:
         print("Animation reached the end")
 ```
 ```renpy
-# Register callbacks and play
+# Register callbacks and play once. Boss.ssab stands for a pack of your own
+# with Signal keys: Ringo has none.
 image boss = SSPlayer(
     "ss_assets/Boss/Boss.ssab",
+    loop=1,
     on_signal=my_signal_handler,
     on_animation_finished=my_finish_handler
 )
@@ -499,19 +506,19 @@ image boss = SSPlayer(
 > [!NOTE]
 > **Events under [animation mixing](#mixing-animations).** Each event comes from one animation, and carries `source`: the handle of the animation that fired it (`ss_track_main_source()` / `ss_add_track_source()` hand out the same handles). By default only track 0's animation fires. In a crossfade on track 0 that is the incoming side, from the first frame of the fade, while the outgoing side falls silent as the fade begins — so the events the outgoing animation reaches during the fade are not reported, which a game that counts them will notice. `ss_set_track_outgoing_event_threshold(0, 0.5)` lets the outgoing side fire through the first half of each fade on track 0 (the setting stays), and `ss_set_source_event_threshold(handle, 0.0)` lets a layered animation fire.
 
-*Note: For polling-based retrieval (`ss_poll_events()`), refer to implementations like `ss_drain_events()` inside [`scene_viewer.rpy`](https://github.com/cri-middleware/SSPlayerForRenPy/blob/HEAD/game/scene_viewer.rpy) of the demo project.*
+To read the events from your script instead, call `ss_poll_events()`: it returns what happened since the last call, one entry per frame, each with `.frame_index`, `.users`, `.signals` and `.audios`. The demo's [`scene_viewer.rpy`](https://github.com/cri-middleware/SSPlayerForRenPy/blob/HEAD/game/scene_viewer.rpy) reads it in `ss_drain_events()`.
 
 ---
 
 ## 9. Utilities
 
 ### One-Shot Playback Made Easy (`ss_play_once`)
-Plays any `.ssab` once (effect or full-screen cutscene). With `wait=True`, it waits until playback finishes and automatically disappears; hide a non-waiting one by passing the tag `ss_play_once` returns (the `tag=` you gave, if any) to `ss_hide_once(tag)`.
+Plays any `.ssab` once (effect or full-screen cutscene). With `wait=True`, it waits until playback finishes and automatically disappears (a click ends the wait early, as it ends a `pause`); hide a non-waiting one by passing the tag `ss_play_once` returns (the `tag=` you gave, if any) to `ss_hide_once(tag)`.
 ```renpy
 $ ss_play_once("ss_assets/ParticleEffect/e038.ssab", "hit",
                at=Transform(xcenter=640, ycenter=360), wait=True)
 ```
-`ss_duration("…/Ringo.ssab", "attack1")` returns the duration in seconds for one cycle of that animation, so a character's "play and wait" can be written as `show ringo attack` + `$ renpy.pause(ss_duration(...))`.
+`ss_duration("ss_assets/Ringo/Ringo.ssab", "attack1")` returns the duration in seconds for one cycle of that animation, so a character's "play and wait" can be written as `show ringo attack1` + `$ renpy.pause(ss_duration(...))`.
 
 ### Checking Behavior (Diagnostics)
 In developer mode, `[SSPlayer] native runtime loaded | N pack(s): …` is output to the log on startup. By calling `ss_diagnostics()` in the console (Shift+O), you can check the runtime status and a list of detected packs. If an `.ssab` cannot be read, you will get a clear error containing its path (relative to `game/`).
@@ -520,7 +527,7 @@ In developer mode, `[SSPlayer] native runtime loaded | N pack(s): …` is output
 
 ## 10. SpriteStudio Browser (Shift+B): Discover, Preview, and Copy Snippets
 
-Press **Shift+B** in developer mode to open the **SpriteStudio Browser** — a built-in inspector that turns "which pack do I play, and how?" into a two-click answer. It is developer-mode only (the hotkey is disabled in release builds) and overlays the running game, so you can call it up at any time.
+Press **Shift+B** in developer mode to open the **SpriteStudio Browser** — a built-in inspector that turns "which pack do I play, and how?" into a two-click answer. It is developer-mode only (the hotkey is disabled in release builds) and overlays the running game, so you can call it up at any point of the story — not in the main menu or the game menu, where Ren'Py hides overlays.
 
 > [!TIP]
 >
@@ -541,7 +548,7 @@ Anything it lists loads by the exact path shown — including packs the [Auto Im
 
 ### Stays in sync with the Auto Importer
 
-You do not have to relaunch to pick up a brand-new pack. Drop a new project into `SpriteStudio_Source/` and the [Auto Importer](import.md) converts it and refreshes the index on the next reload — with [hot reload](import.md#hot-reload) on (one **Shift+R** per launch) that reload happens by itself. Reopen the browser (**Shift+B**) and the new pack is in the list, ready to preview on the spot.
+You do not have to relaunch to pick up a brand-new pack, as long as `SpriteStudio_Source/` held a project when the game last loaded. Drop a new project into `SpriteStudio_Source/` and the [Auto Importer](import.md) converts it and refreshes the index on the next reload — with [hot reload](import.md#hot-reload) on (one **Shift+R** per launch) that reload happens by itself. Reopen the browser (**Shift+B**) and the new pack is in the list, ready to preview on the spot.
 
 > [!TIP]
 >
