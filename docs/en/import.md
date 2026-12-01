@@ -1,6 +1,6 @@
 # 🗂️ Asset Import
 
-The `.sspj` file is converted to `.ssab` **during development, never while the game runs**. At **runtime (during gameplay)**, the game simply loads the converted `.ssab` and textures to render the animation, so the original `.sspj` workspace files stay out of your distributed game.
+The `.sspj` file is converted to `.ssab` **during development, never in the game you ship**. At **runtime (during gameplay)**, the game simply loads the converted `.ssab` and textures to render the animation, so the original `.sspj` workspace files stay out of your distributed game.
 
 The Auto Importer (Method 1) converts when you launch the game from the Ren'Py launcher — the route the README takes. Methods 2–4 convert without Ren'Py running: a desktop GUI, a CLI for scripts and CI, and a browser tool.
 
@@ -24,7 +24,7 @@ This feature automatically detects updates to `.sspj` files when Ren'Py starts, 
 
 **Result:**
 If a file update is detected during the startup initialization phase, the conversion will run automatically, and a folder with the same name as the project will be generated under **`game/ss_assets/`**.
-(Example: If you placed `SpriteStudio_Source/Ringo/Ringo.sspj`, the converted data will be output to `game/ss_assets/Ringo/`.)
+(Example: If you placed `SpriteStudio_Source/Ringo/Ringo.sspj`, the converted data will be output to `game/ss_assets/Ringo/`: `Ringo.ssab` and `Ringo_tyu.ssab`, one for each of its `.ssae`, beside `Ringo.png`. The `Ringo.ssqb` written with them holds the project's sequences, which this player does not use.)
 
 > [!NOTE]
 > **One output folder per project name.** The folder is named after the `.sspj`, so two projects with the same file name — `Enemies/Boss/Enemy.sspj` and `Enemies/Minion/Enemy.sspj`, say — would both write into `game/ss_assets/Enemy/`. Only the first in path order is converted; the others are skipped: the in-game notice says how many, and the console names them (started from the launcher, the console's lines are in `log.txt` in your project folder). Rename one of the `.sspj` files to import both. Names that differ only in case count as the same name, because they are one folder on Windows and macOS.
@@ -120,10 +120,10 @@ If you are not familiar with command-line operations or prefer to convert files 
 
 ### Download and Usage
 
-1. Download and launch the latest version suitable for your OS from the [SSConverter GUI Releases page](https://github.com/cri-middleware/SSConverterGUI/releases).
+1. Download and launch the latest version for your OS from the [SSConverter GUI Releases page](https://github.com/cri-middleware/SSConverterGUI/releases). It runs on macOS and Windows; on Linux, use `ssconverter-cli` (Method 3).
 2. Directly **drag and drop** the `.sspj` file or a folder containing `.sspj` files into the designated area of the application window.
 3. (Optional) Specify the output directory and press the "Convert" button to generate the `.ssab` files all at once.
-4. After conversion, manually move the output folder into your Ren'Py project's `game/` directory (e.g., `game/ss_assets/Ringo/`).
+4. After conversion, move the output folder into your Ren'Py project's `game/ss_assets/`, so the `.ssab` sits at `game/ss_assets/Ringo/Ringo.ssab`.
 
 > [!NOTE]
 > It is extremely easy to use, as dropping a folder automatically finds and batch-converts all `.sspj` files inside it.
@@ -154,7 +154,7 @@ ssconverter-cli SpriteStudio_Source/Ringo/Ringo.sspj
 ```
 
 - Executing the above generates a folder with the same name as the project (e.g., `Ringo/`) in the same directory as the `.sspj` file, and outputs the `.ssab` and image files inside it.
-- After conversion, manually move and place the generated folder into your Ren'Py project's `game/` directory (e.g., `game/ss_assets/Ringo/`).
+- After conversion, move the generated folder into your Ren'Py project's `game/ss_assets/`, so the `.ssab` sits at `game/ss_assets/Ringo/Ringo.ssab`.
 - *If you want to output directly to an arbitrary location, you can use the `-o <output_directory_path>` option.*
 
 ### Batch Processing via Directory Specification
@@ -189,4 +189,4 @@ For details, see [Preparing assets](https://cri-middleware.github.io/SSPlayerFor
 ## Release Builds and Archives (`.rpa`)
 
 Because `.ssab` files and textures (PNG / WebP) are loaded via Ren'Py's loader, **they can be successfully loaded even if included in an `.rpa` archive**. Textures go through Ren'Py's standard image pipeline (`Image`), so any format Ren'Py supports — PNG or WebP — works just like every other image in your project.
-When archiving `game/` for distribution builds (e.g., via `build.classify`), you may simply leave them to be archived. They will also work properly if left as loose files.
+When archiving `game/` for distribution builds (e.g., via `build.classify`), you may simply leave them to be archived — [Exporting your Game](export.md#desktop-export-windows--macos--linux) has the rule. They will also work properly if left as loose files.

@@ -3,6 +3,7 @@
 `SSButton` は、アニメーションをボタンにします。ボタンの状態（idle・hover・押している間・insensitive と選択中）ごとにアニメーションの別の部分を再生し、マウスを受ける範囲を一部のパーツに絞れるので、形の不揃いなボタンが箱全体でクリックを受けることはありません。Ren'Py のボタンなので、`action`・`alt`・`hovered`・スタイル・サウンド・キーボード操作は `imagebutton` と同じように使えます。
 
 ```renpy
+# start.ssab とその "face" パーツは、ご自身のボタン用のパックの例
 screen title_menu():
     add SSButton("ss_assets/ui/start.ssab", action=Start(), parts=["face"], alt=_("Start")):
         xalign 0.5
@@ -15,7 +16,7 @@ screen title_menu():
 
 ## 状態とラベル
 
-SpriteStudio で、1 つのアニメーションに状態と同じ名前のラベルを置きます。
+SpriteStudio で、1 つのアニメーションに状態と同じ名前の[ラベル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)を置きます。
 
 | ボタンの状態 | ラベル |
 |---|---|
@@ -36,9 +37,12 @@ SpriteStudio で、1 つのアニメーションに状態と同じ名前のラ�
 選択中のラベルが無いときは、`selected_` の付かないラベルより先に、落とし先の選択中のラベル（`selected_normal` など）を探します。オンかどうかが見えたままになるようにするためです。マウスが乗っている選択中のボタンは `selected_hover`、無ければ `selected_normal` を再生し、それも無いときに初めて `hover`、`normal`、アニメーション全体の順に落ちます。押している間だけは例外で、`selected_pressed` の次に `pressed` を探します。押している間だけの状態で、押したことを伝えるためのものだからです。選択中のラベルの無いアニメーションは、選択していないときと同じ表示になります。
 
 ```renpy
-# トグル: 音楽がオンの間、Ringo が踊る
-add SSButton("ss_assets/Ringo/Ringo.ssab", action=ToggleVariable("music_on"),
-             clips={"normal": "wait1", "selected_normal": "dance"})
+default music_on = False
+
+screen music_toggle():
+    # トグル: 音楽がオンの間、Ringo が踊る
+    add SSButton("ss_assets/Ringo/Ringo.ssab", action=ToggleVariable("music_on"),
+                 clips={"normal": "wait1", "selected_normal": "dance"})
 ```
 
 ## 別のアニメーションを使う（`clips`）
@@ -50,7 +54,8 @@ add SSButton("ss_assets/Ringo/Ringo.ssab", action=ToggleVariable("music_on"),
 add SSButton("ss_assets/Ringo/Ringo.ssab", action=Start(),
              clips={"normal": "wait1", "hover": "joy", "disabled": "sitdown_wait"})
 
-# hover では "effects" アニメーションの "glow" ラベルの区間を再生する
+# menu_player はご自身の SSPlayer。hover ではその "effects" アニメーションの
+# "glow" ラベルの区間を再生する
 add SSButton(menu_player, clips={"hover": {"animation": "effects", "label": "glow"}})
 ```
 
@@ -64,7 +69,7 @@ add SSButton(menu_player, clips={"hover": {"animation": "effects", "label": "glo
 | `focus_mask=True` | 描いた画素（画像のボタンと同じ） |
 | `parts=["face", "hand"]` | それらのパーツを描いた輪郭。フレームごとに追います（[輪郭と当たり判定](usage.md#outlines-and-hit-testing)） |
 
-どれを選んでも、キーボードではボタンに届きます。箱はプレイヤーの箱（アニメーションのキャンバスか `size=`）なので、その外に描いた絵はクリックを受けません。ボタンに `at` で `zoom` を掛けると、範囲も絵と一緒に拡大縮小します。
+パックに無いパーツ名はどこにも当たらないので、`parts` が 1 つも見つからないボタンはマウスでクリックできません。どれを選んでも、キーボードではボタンに届きます。箱はプレイヤーの箱（アニメーションのキャンバスか `size=`）なので、その外に描いた絵はクリックを受けません。ボタンに `at` で `zoom` を掛けると、範囲も絵と一緒に拡大縮小します。
 
 ## 動きを減らす（reduced motion）
 
