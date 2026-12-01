@@ -3374,9 +3374,9 @@ init -10 python:
 
             On, playback follows the clock: after a stall (a slow frame, a
             re-shown window) it catches up by skipping ahead, so a 2-second
-            animation always takes 2 seconds. Off, the head advances exactly one
-            frame per rendered frame — nothing is skipped, and a stall stretches
-            the animation instead. Turn it off when every frame must be seen
+            animation always takes 2 seconds. Off, nothing is skipped, and
+            playback falls behind the clock instead when the game cannot keep
+            up. Turn it off when every frame must be seen
             (a short effect, a frame-counted cutscene); leave it on when timing
             matters more (a sprite synced to dialogue or audio)."""
             self._frame_skip = bool(enabled)
