@@ -122,7 +122,7 @@ git switch main && git pull --ff-only &&
 
 ### 5. Build the Release
 
-Dispatch from the tag on `main`. The run tests and builds again and creates a **draft** Release named `SpriteStudio Player for Ren'Py <tag>`, carrying every zip, `SHA256SUMS` and generated notes; nothing is public yet.
+Dispatch from the tag on `main`. The run tests and builds again and creates a **draft** Release carrying every zip, `SHA256SUMS` and generated notes; nothing is public yet.
 
 ```bash
 git fetch origin --tags
@@ -357,7 +357,7 @@ git switch main && git pull --ff-only &&
 
 ### 5. Release のビルド
 
-`main` 上のタグからワークフローを実行します。テストとビルドをもう一度行い、`SpriteStudio Player for Ren'Py <タグ>` という名前の**下書き**の Release を、すべての zip と `SHA256SUMS`、自動生成のリリースノート付きで作ります。まだ何も公開されていません。
+`main` 上のタグからワークフローを実行します。テストとビルドをもう一度行い、すべての zip と `SHA256SUMS`、自動生成のリリースノートを持つ**下書き**の Release を作ります。まだ何も公開されていません。
 
 ```bash
 git fetch origin --tags
