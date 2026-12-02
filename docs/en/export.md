@@ -12,7 +12,7 @@ Ren'Py's own documentation.
 Common to every platform: `game/spritestudio/libs/` already holds the player's
 native library for every platform. Ren'Py packages the ones a desktop or Web build needs with
 your game; for Android and iOS you place it once by hand, as below. Your
-**assets** (`.ssab`, `.ssqb`, textures, sounds) ship with your game like any other
+**assets** (`.ssab`, textures, sounds) ship with your game like any other
 file in `game/`. The projects under `SpriteStudio_Source/` do not.
 
 ## Desktop Export (Windows / macOS / Linux)
@@ -61,7 +61,7 @@ Standard Ren'Py [renios](https://www.renpy.org/doc/html/ios.html): it generates 
 2. **Embed the native library, once** — in Xcode: app target → **General** →
    **Frameworks, Libraries, and Embedded Content** → **+** → *Add Files…* →
    `game/spritestudio/libs/ios/libssruntime.xcframework` → **Embed & Sign**. It
-   stays through later `ios_populate` runs.
+   stays through later **Update Xcode Project** runs.
 3. **Build** — pick a **Simulator** and **Run** (no signing), or set your signing
    team and **Product > Archive** for a device `.ipa`.
 

@@ -2,14 +2,14 @@
 
 [SpriteStudio](https://www.webtech.co.jp/spritestudio/) で作成したアニメーションを [Ren'Py](https://www.renpy.org/) 上で再生するためのプラグイン（プレイヤー）です。SpriteStudio のプロジェクトをゲームに置き、Ren'Py ランチャーで **プロジェクトの起動** を押せば、`show` の 1 行でアニメを表示できます。
 
-!!! tip "ブラウザで試す"
-    [▶️ サンプルプロジェクトを再生する](../demo/) — 本ドキュメントと同じサイトで公開している
-    Ren'Py Web ビルドです。インストールは不要です。
+> [!TIP] ブラウザで試す
+> [▶️ サンプルプロジェクトを再生する](https://cri-middleware.github.io/SSPlayerForRenPy/demo/) — 本ドキュメントと同じサイトで公開している
+> Ren'Py Web ビルドです。インストールは不要です。
 
-!!! tip "SpriteStudio のデータが手元に無くても始められます"
-    [公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら
-    [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo)、エフェクトを含むものなら
-    [パーティクル](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) が手頃です。
+> [!TIP] SpriteStudio のデータが手元に無くても始められます
+> [公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら
+> [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo)、エフェクトを含むものなら
+> [パーティクル](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) が手頃です。自分のアニメーションを作るには SpriteStudio 本体を使います（[製品サイト](https://www.webtech.co.jp/spritestudio/)）。
 
 ## 目次
 
@@ -36,6 +36,6 @@
 
 ## 関連リポジトリ
 
-- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と公式 Player のドキュメントポータル。
+- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と公式 Player のドキュメントポータル。SpriteStudio の用語は [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) に、このドキュメントを AI アシスタントに渡す方法は [アシスタントに渡すドキュメント](https://cri-middleware.github.io/SpriteStudio-Docs/ja/ai/docs/) にあります。
 - [SpriteStudio-SDK](https://github.com/cri-middleware/SpriteStudio-SDK) — `libssruntime` / `libssconverter` を提供する SDK 本体。
 - [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) — Player を介さず `.sspj` を変換するデスクトップ GUI。

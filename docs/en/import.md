@@ -1,8 +1,73 @@
 # 🗂️ Asset Import
 
-The `.sspj` file is converted to `.ssab` **during development, never while the game runs**. At **runtime (during gameplay)**, the game simply loads the converted `.ssab` and textures to render the animation, so the original `.sspj` workspace files stay out of your distributed game.
+The `.sspj` file is converted to `.ssab` **during development, never in the game you ship**. At **runtime (during gameplay)**, the game simply loads the converted `.ssab` and textures to render the animation, so the original `.sspj` workspace files stay out of your distributed game.
 
 The Auto Importer (Method 1) converts when you launch the game from the Ren'Py launcher — the route the README takes. Methods 2–4 convert without Ren'Py running: a desktop GUI, a CLI for scripts and CI, and a browser tool.
+
+> [!TIP]
+> If you do not have a `.sspj` yet and just want to try this out, the [official SpriteStudio sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is (that page is only available in Japanese; the downloads themselves are language-neutral). [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want effects. The downloaded project feeds any of the conversion methods below as-is.
+
+---
+
+## Method 1: Auto Importer
+
+This feature automatically detects updates to `.sspj` files when Ren'Py starts, runs the conversion behind the scenes, and imports them into your game. It is recommended for quick iterations (adjustments and verification) as it eliminates the hassle of manual conversion.
+
+> [!WARNING]
+> This feature only works **in developer mode**, which is how the Ren'Py launcher starts your game. A release build for players never converts.
+
+### Basic Usage
+
+1. Create a folder named **`SpriteStudio_Source`** in the root directory of your game project (at the same level as the `game/` folder).
+2. Inside the created `SpriteStudio_Source` folder, place the entire project dataset (`.sspj`, `.ssae`, images, etc.) created in SpriteStudio.
+3. Press **Launch Project** in the Ren'Py launcher. A game that is already running picks the project up when you turn hot reload on with `Shift + R` (see below).
+
+**Result:**
+If a file update is detected during the startup initialization phase, the conversion will run automatically, and a folder with the same name as the project will be generated under **`game/ss_assets/`**.
+(Example: If you placed `SpriteStudio_Source/Ringo/Ringo.sspj`, the converted data will be output to `game/ss_assets/Ringo/`: `Ringo.ssab` and `Ringo_tyu.ssab`, one for each of its `.ssae`, beside `Ringo.png`. The `Ringo.ssqb` written with them holds the project's sequences, which this player does not use.)
+
+> [!NOTE]
+> **One output folder per project name.** The folder is named after the `.sspj`, so two projects with the same file name — `Enemies/Boss/Enemy.sspj` and `Enemies/Minion/Enemy.sspj`, say — would both write into `game/ss_assets/Enemy/`. Only the first in path order is converted; the others are skipped: the in-game notice says how many, and the console names them (started from the launcher, the console's lines are in `log.txt` in your project folder). Rename one of the `.sspj` files to import both. Names that differ only in case count as the same name, because they are one folder on Windows and macOS.
+>
+> **Updating SpriteStudio Player for Ren'Py converts every project once more.** A project is converted again whenever the converter in `game/spritestudio/` differs from the one that last converted it, so after you replace that folder with a newer release, the next launch brings every project up to date. That launch takes longer than usual.
+>
+> **The importer deletes nothing.** Remove or rename an `.ssae`, an image or a sound, and the file converted from it stays in `game/ss_assets/<project>/`, where it still loads, lists in the SpriteStudio Browser, is registered as an image and ships with the game. After each conversion the importer names such files on the console and counts them in the in-game notice; delete the ones nothing uses.
+
+### Hot reload
+
+Press **`Shift + R`** once in the running game and you are done pressing it: the Auto Importer hands your `SpriteStudio_Source/` files to Ren'Py's autoreload, so from then on **saving in SpriteStudio re-imports and reloads the game on its own**. The change is picked up by modification time, only the updated project is re-converted, and the asset index is refreshed. Dropping a whole new project into the folder works the same way, as long as the folder held a project when the game last loaded; if it was empty, launch the game again. Each import reports itself in the running game — `SpriteStudio: imported Ringo`, or the same line naming what failed and pointing at the console.
+
+> [!WARNING]
+> **`Shift + R` is Ren'Py's autoreload toggle.** The first press turns autoreload **on** and reloads; a second press turns it **off** without reloading. Press it once per launch. The Auto Importer prints which side you are on at startup (`Hot reload ON` / `Hot reload OFF`). `Alt` (`Option`) `+ R` is the same command.
+
+> [!TIP]
+> **See it in action — live iteration with an external tool.** Edit the animation in SpriteStudio and save it: with hot reload on, the running Ren'Py re-converts only the updated project and shows the result on the spot (developer mode only).
+>
+> <video autoplay loop muted playsinline width="100%">
+>   <source src="assets/1-auto_import_live.webm" type="video/webm">
+> </video>
+> <img src="assets/1-auto_import_live.webp" alt="With the Ren'Py demo running, Ringo.sspj is opened in SpriteStudio from SpriteStudio_Source/Ringo, the apple on Ringo's head is enlarged and saved, and the running game reloads by itself to show the bigger apple." width="100%" style="display: none;" loading="lazy">
+
+> [!TIP]
+> **Customizing Output Paths**
+> If you want to change the source location or output destination path, you can override them by defining variables on the Ren'Py script side.
+> ```renpy
+> # Example: Define this in options.rpy or similar, before the auto-importer (init -10)
+> define -15 ss_source_dir = "my_custom_source_folder"
+> define -15 ss_output_dir = "game/my_converted_assets"
+> ```
+
+> [!IMPORTANT]
+> **Methods 2–4 convert without Ren'Py running, so you place the output yourself.** Put the
+> converted folder in `game/ss_assets/` as it comes: the `.ssab`, its textures (`.png`) and any
+> external instance packs it references stay in the same folder, because the player finds them
+> beside the `.ssab`. Leave **Embedded Assets** (SSConverter GUI, `ssconverter-web`) and
+> `--embedded` (`ssconverter-cli`) off: the player does not read textures and sounds from inside
+> the `.ssab`.
+
+---
+
+## How the Methods Fit Together
 
 ```mermaid
 graph LR
@@ -37,9 +102,6 @@ graph LR
     class BIN generated;
 ```
 
-> [!TIP]
-> If you do not have a `.sspj` yet and just want to try this out, the [official SpriteStudio sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is (that page is only available in Japanese; the downloads themselves are language-neutral). [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want effects. The downloaded project feeds any of the conversion methods below as-is.
-
 > [!NOTE]
 > **Which SpriteStudio file becomes which converted file** (the roles of `.sspj` / `.ssae` / `.ssce` /
 > `.ssqe` and how they map) is the same for every Player, so it is documented in the portal —
@@ -52,74 +114,16 @@ graph LR
 
 ---
 
-## Method 1: Auto Importer
-
-This feature automatically detects updates to `.sspj` files when Ren'Py starts, runs the conversion behind the scenes, and imports them into your game. It is recommended for quick iterations (adjustments and verification) as it eliminates the hassle of manual conversion.
-
-> [!WARNING]
-> This feature only works **in developer mode**, which is how the Ren'Py launcher starts your game. A release build for players never converts.
-
-### Basic Usage
-
-1. Create a folder named **`SpriteStudio_Source`** in the root directory of your game project (at the same level as the `game/` folder).
-2. Inside the created `SpriteStudio_Source` folder, place the entire project dataset (`.sspj`, `.ssae`, images, etc.) created in SpriteStudio.
-3. Press **Launch Project** in the Ren'Py launcher. A game that is already running picks the project up when you turn hot reload on with `Shift + R` (see below).
-
-**Result:**
-If a file update is detected during the startup initialization phase, the conversion will run automatically, and a folder with the same name as the project will be generated under **`game/ss_assets/`**.
-(Example: If you placed `SpriteStudio_Source/Ringo/Ringo.sspj`, the converted data will be output to `game/ss_assets/Ringo/`.)
-
-> [!NOTE]
-> **One output folder per project name.** The folder is named after the `.sspj`, so two projects with the same file name — `Enemies/Boss/Enemy.sspj` and `Enemies/Minion/Enemy.sspj`, say — would both write into `game/ss_assets/Enemy/`. Only the first in path order is converted; the others are skipped: the in-game notice says how many, and the console names them (started from the launcher, the console's lines are in `log.txt` in your project folder). Rename one of the `.sspj` files to import both. Names that differ only in case count as the same name, because they are one folder on Windows and macOS.
->
-> **Updating SpriteStudio Player for Ren'Py converts every project once more.** A project is converted again whenever the converter in `game/spritestudio/` differs from the one that last converted it, so after you replace that folder with a newer release, the next launch brings every project up to date. That launch takes longer than usual.
->
-> **The importer deletes nothing.** Remove or rename an `.ssae`, an image or a sound, and the file converted from it stays in `game/ss_assets/<project>/`, where it still loads, lists in the SpriteStudio Browser, is registered as an image and ships with the game. After each conversion the importer names such files on the console and counts them in the in-game notice; delete the ones nothing uses.
-
-### Hot reload
-
-Press **`Shift + R`** once in the running game and you are done pressing it: the Auto Importer hands your `SpriteStudio_Source/` files to Ren'Py's autoreload, so from then on **saving in SpriteStudio re-imports and reloads the game on its own**. The change is picked up by modification time, only the updated project is re-converted, and the asset index is refreshed. Dropping a whole new project into the folder works the same way, as long as the folder held a project when the game last loaded; if it was empty, launch the game again. Each import reports itself in the running game — `SpriteStudio: imported Ringo`, or the same line naming what failed and pointing at the console.
-
-> [!WARNING]
-> **`Shift + R` is Ren'Py's autoreload toggle.** The first press turns autoreload **on** and reloads; a second press turns it **off** without reloading. Press it once per launch. The Auto Importer prints which side you are on at startup (`Hot reload ON` / `Hot reload OFF`). `Alt` (`Option`) `+ R` is the same command.
-
-> [!TIP]
-> **See it in action — live iteration with an external tool.** Edit the animation in SpriteStudio and save it: with hot reload on, the running Ren'Py re-converts only the updated project and shows the result on the spot (developer mode only).
->
-> <video autoplay loop muted playsinline width="100%">
->   <source src="assets/1-auto_import_live.webm" type="video/webm">
-> </video>
-> <img src="assets/1-auto_import_live.webp" width="100%" style="display: none;" loading="lazy">
-
-> [!TIP]
-> **Customizing Output Paths**
-> If you want to change the source location or output destination path, you can override them by defining variables on the Ren'Py script side.
-> ```renpy
-> # Example: Define this in options.rpy or similar, before the auto-importer (init -10)
-> define -15 ss_source_dir = "my_custom_source_folder"
-> define -15 ss_output_dir = "game/my_converted_assets"
-> ```
-
-> [!IMPORTANT]
-> **Methods 2–4 convert without Ren'Py running, so you place the output yourself.** Put the
-> converted folder in `game/ss_assets/` as it comes: the `.ssab`, its textures (`.png`) and any
-> external instance packs it references stay in the same folder, because the player finds them
-> beside the `.ssab`. Leave **Embedded Assets** (SSConverter GUI, `ssconverter-web`) and
-> `--embedded` (`ssconverter-cli`) off: the player does not read textures and sounds from inside
-> the `.ssab`.
-
----
-
 ## Method 2: Manual Conversion via Standalone GUI Tool (SSConverter GUI)
 
 If you are not familiar with command-line operations or prefer to convert files easily using drag-and-drop, we recommend using the dedicated desktop application **SSConverter GUI**.
 
 ### Download and Usage
 
-1. Download and launch the latest version suitable for your OS from the [SSConverter GUI Releases page](https://github.com/cri-middleware/SSConverterGUI/releases).
+1. Download and launch the latest version for your OS from the [SSConverter GUI Releases page](https://github.com/cri-middleware/SSConverterGUI/releases). It runs on macOS and Windows; on Linux, use `ssconverter-cli` (Method 3).
 2. Directly **drag and drop** the `.sspj` file or a folder containing `.sspj` files into the designated area of the application window.
 3. (Optional) Specify the output directory and press the "Convert" button to generate the `.ssab` files all at once.
-4. After conversion, manually move the output folder into your Ren'Py project's `game/` directory (e.g., `game/ss_assets/Ringo/`).
+4. After conversion, move the output folder into your Ren'Py project's `game/ss_assets/`, so the `.ssab` sits at `game/ss_assets/Ringo/Ringo.ssab`.
 
 > [!NOTE]
 > It is extremely easy to use, as dropping a folder automatically finds and batch-converts all `.sspj` files inside it.
@@ -150,7 +154,7 @@ ssconverter-cli SpriteStudio_Source/Ringo/Ringo.sspj
 ```
 
 - Executing the above generates a folder with the same name as the project (e.g., `Ringo/`) in the same directory as the `.sspj` file, and outputs the `.ssab` and image files inside it.
-- After conversion, manually move and place the generated folder into your Ren'Py project's `game/` directory (e.g., `game/ss_assets/Ringo/`).
+- After conversion, move the generated folder into your Ren'Py project's `game/ss_assets/`, so the `.ssab` sits at `game/ss_assets/Ringo/Ringo.ssab`.
 - *If you want to output directly to an arbitrary location, you can use the `-o <output_directory_path>` option.*
 
 ### Batch Processing via Directory Specification
@@ -185,4 +189,4 @@ For details, see [Preparing assets](https://cri-middleware.github.io/SSPlayerFor
 ## Release Builds and Archives (`.rpa`)
 
 Because `.ssab` files and textures (PNG / WebP) are loaded via Ren'Py's loader, **they can be successfully loaded even if included in an `.rpa` archive**. Textures go through Ren'Py's standard image pipeline (`Image`), so any format Ren'Py supports — PNG or WebP — works just like every other image in your project.
-When archiving `game/` for distribution builds (e.g., via `build.classify`), you may simply leave them to be archived. They will also work properly if left as loose files.
+When archiving `game/` for distribution builds (e.g., via `build.classify`), you may simply leave them to be archived — [Exporting your Game](export.md#desktop-export-windows--macos--linux) has the rule. They will also work properly if left as loose files.

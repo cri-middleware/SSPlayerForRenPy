@@ -3,6 +3,7 @@
 `SSButton` makes an animation a button. Each state of the button — idle, hover, held down, insensitive, and selected — plays its own part of the animation, and the mouse can be kept to some of its parts, so an irregular button stops taking clicks across its whole box. It is a Ren'Py button, so `action`, `alt`, `hovered`, styles, sounds and the keyboard work as they do for an `imagebutton`.
 
 ```renpy
+# start.ssab and its "face" part stand for a button pack of your own
 screen title_menu():
     add SSButton("ss_assets/ui/start.ssab", action=Start(), parts=["face"], alt=_("Start")):
         xalign 0.5
@@ -15,7 +16,7 @@ The first argument is the `.ssab` path, or an `SSPlayer` you made — pass one w
 
 ## States and Labels
 
-In SpriteStudio, put labels named after the states in one animation:
+In SpriteStudio, put [labels](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) named after the states in one animation:
 
 | Button state | Label |
 |---|---|
@@ -36,9 +37,12 @@ A button is selected when its action says so — a `SetVariable` whose variable 
 When a selected label is missing, the selected label it falls back to is tried before any plain one, so whether the button is on stays visible: a selected button under the mouse plays `selected_hover`, else `selected_normal`, and only then `hover`, `normal` or the whole animation. Held down is the exception: `pressed` comes right after `selected_pressed`, because it lasts only while the mouse is down and shows that the press was taken. An animation with no selected labels plays as it does unselected.
 
 ```renpy
-# A toggle: Ringo dances while the music is on
-add SSButton("ss_assets/Ringo/Ringo.ssab", action=ToggleVariable("music_on"),
-             clips={"normal": "wait1", "selected_normal": "dance"})
+default music_on = False
+
+screen music_toggle():
+    # A toggle: Ringo dances while the music is on
+    add SSButton("ss_assets/Ringo/Ringo.ssab", action=ToggleVariable("music_on"),
+                 clips={"normal": "wait1", "selected_normal": "dance"})
 ```
 
 ## Using Other Animations (`clips`)
@@ -50,7 +54,8 @@ add SSButton("ss_assets/Ringo/Ringo.ssab", action=ToggleVariable("music_on"),
 add SSButton("ss_assets/Ringo/Ringo.ssab", action=Start(),
              clips={"normal": "wait1", "hover": "joy", "disabled": "sitdown_wait"})
 
-# Hover plays the "glow" label's section of the "effects" animation
+# menu_player is an SSPlayer of your own: hover plays the "glow" label's
+# section of its "effects" animation
 add SSButton(menu_player, clips={"hover": {"animation": "effects", "label": "glow"}})
 ```
 
@@ -64,7 +69,7 @@ A clip also covers the states that fall back to it: a `normal` clip plays for ho
 | `focus_mask=True` | the drawn pixels, as for an image button |
 | `parts=["face", "hand"]` | the outlines of those parts as they are drawn, frame by frame (see [Outlines and Hit Testing](usage.md#outlines-and-hit-testing)) |
 
-The keyboard reaches the button whichever you choose. The box is the player's — the animation's canvas, or its `size=` — so art drawn outside it takes no clicks. A `zoom` in an `at` transform on the button scales the area with the art.
+A part name the pack lacks counts nowhere, so with none of the `parts` found, the mouse cannot click the button. The keyboard reaches the button whichever you choose. The box is the player's — the animation's canvas, or its `size=` — so art drawn outside it takes no clicks. A `zoom` in an `at` transform on the button scales the area with the art.
 
 ## Reduced Motion
 

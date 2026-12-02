@@ -9,14 +9,14 @@
 ## 2. ライブラリの配置
 最新パッケージ — [`SSPlayerForRenPy.zip`](https://github.com/cri-middleware/SSPlayerForRenPy/releases/latest/download/SSPlayerForRenPy.zip)（恒久リンク・常に最新リリース。特定バージョンは [GitHub Releases](https://github.com/cri-middleware/SSPlayerForRenPy/releases) から）— をダウンロードして展開し、中にある **`spritestudio/`** フォルダを、ご自身のプロジェクトの `game/` ディレクトリ内にそのままコピーしてください。
 
-> **内部構成**: このフォルダにはPythonスクリプト（`spritestudio.rpy` 等）と、各プラットフォーム向けのネイティブライブラリ（Windows / macOS / Linux、Android、iOS、Web）がすべて含まれています。同じリリースのこのドキュメント（英語の Markdown。`README.md` と `docs/`）も入っていて、オフラインで読めます。ビルドしたゲームからは、`spritestudio.rpy` がドキュメントを除外します。
+> **内部構成**: このフォルダには Ren'Py のスクリプト（`spritestudio.rpy` など）とその Python モジュール、各プラットフォーム向けのネイティブライブラリ（Windows / macOS / Linux、Android、iOS、Web）がすべて含まれています。同じリリースのこのドキュメント（英語の Markdown。`README.md` と `docs/`）も入っていて、オフラインで読めます。ビルドしたゲームからは、`spritestudio.rpy` がドキュメントを除外します。
 
-## 3. 再生データ (`.ssab`) の配置
+## 3. SpriteStudio のプロジェクトの変換
 SpriteStudio で作成したアニメーションプロジェクト (`.sspj`) は、どの SpriteStudio Player でも共通のランタイム形式 `.ssab` にして再生します。
 
-`game/` と同じ階層の `SpriteStudio_Source/` にプロジェクトを置き、Ren'Py ランチャーで **プロジェクトの起動** を押すと、ゲームが始まる前に Auto Importer が `game/ss_assets/<プロジェクト名>/` へ変換します。
+`game/` と同じ階層に `SpriteStudio_Source/` フォルダを作り、SpriteStudio のプロジェクトを `.sspj` だけでなくフォルダごとコピーします。Ren'Py ランチャーで **プロジェクトの起動** を押すと、ゲームが始まる前に Auto Importer が `game/ss_assets/<プロジェクト名>/` へ変換します。
 
-Ren'Py を起動せずに変換するには、**SSConverter GUI**（プロジェクトをドロップして変換するデスクトップアプリ）、**`ssconverter-cli`**（バッチスクリプトや CI 向け）、**`ssconverter-web`**（ブラウザ上で、インストール不要）を使います。
+Ren'Py を起動せずに変換するには、**SSConverter GUI**（プロジェクトをドロップして変換するデスクトップアプリ）、**`ssconverter-cli`**（バッチスクリプトや CI 向け）、**`ssconverter-web`**（ブラウザ上で、インストール不要）を使い、出力したフォルダを `game/ss_assets/` に置きます。
 
 詳しくは **[アセットの取り込み](import.md)** をご参照ください。
 
@@ -30,8 +30,8 @@ Ren'Py は `.rpy` を同じ場所の `.rpyc` にコンパイルし、`.rpy` が�
 
 1. プロジェクトから `game/spritestudio/` を削除します。
 2. 新しい `SSPlayerForRenPy.zip` を展開し、中の `spritestudio/` フォルダを `game/` にコピーします。
-3. 開発者モードでゲームを起動し、起動時のログ行（またはコンソール **Shift+O** から `ss_diagnostics()`）で読み込みを確認します。詳しくは [再生と制御](usage.md) をご覧ください。
+3. 開発者モードでゲームを起動し、プロジェクトのフォルダの `log.txt` にある `[SSPlayer] native runtime loaded` の行（またはコンソール **Shift+O** から `ss_diagnostics()`）で読み込みを確認します。詳しくは [再生と制御](usage.md) をご覧ください。
 
-この操作でご自身のデータが失われることはありません。コンバート済みの `.ssab` データ（例: `game/ss_assets/`）や `SpriteStudio_Source/` のプロジェクトは、このフォルダの外にあります。
+`SpriteStudio_Source/` のプロジェクトと `game/ss_assets/` の変換済みデータはこのフォルダの外にあるので、削除してもどちらも消えません。次の起動で、すべてのプロジェクトが新しいコンバーターでもう一度変換されます（[アセットの取り込み](import.md)）。
 
 **アンインストール**する場合は `game/spritestudio/` を削除してください。パッケージング設定はフォルダ自身が持っているため、フォルダ内に残るものはありません。ご自身で追加したもの — `options.rpy` の `.ssab` 分類設定（[ゲームのエクスポート](export.md) 参照）、コンバート済みデータ、スクリプトの `show` 行や `SSPlayer(...)` の呼び出し — はそのまま残るので、不要になった時点で削除してください。

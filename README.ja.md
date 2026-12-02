@@ -23,14 +23,8 @@
 - [**ドキュメントサイト (ホスト版)**](https://cri-middleware.github.io/SSPlayerForRenPy/ja/)
 - [**ドキュメント (日本語)**](./docs/ja/index.md)
 - [**Documentation (English)**](./docs/en/index.md)
-- [**AI アシスタント向け**](https://cri-middleware.github.io/SSPlayerForRenPy/ja/llms.txt) — このドキュメントを Markdown で提供します。`llms.txt` はページの目次、`llms-full.txt` は全ページを 1 ファイルにまとめたものです
-- [**SpriteStudio Docs（ポータル）**](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と全公式 Player の入口
-
-### クイックリンク
-- [導入ガイド (Setup)](docs/ja/setup.md)
-- [アセットの取り込み (Import)](docs/ja/import.md)
-- [再生と制御 (Usage)](docs/ja/usage.md)
-- [制約と適用範囲](docs/ja/limitations.md)
+- [**AI アシスタント向け**](https://cri-middleware.github.io/SSPlayerForRenPy/ja/llms.txt) — このドキュメントを Markdown で提供します。`llms.txt` はページの目次、`llms-full.txt` は全ページを 1 ファイルにまとめたものです。インストールした Player にも、同じページ（英語）が `game/spritestudio/` に入っています
+- [**SpriteStudio Docs（ポータル）**](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と全公式 Player の入口。コーディングアシスタントに SpriteStudio を教える[プラグイン](https://cri-middleware.github.io/SpriteStudio-Docs/ja/ai/)もあります
 
 ---
 
@@ -42,7 +36,7 @@
 **Ren'Py 8.x**（Python 3 系）と、**SpriteStudio 7.6 以上**で作成したプロジェクトを用意してください。
 
 1. **導入**: [`SSPlayerForRenPy.zip`](https://github.com/cri-middleware/SSPlayerForRenPy/releases/latest/download/SSPlayerForRenPy.zip)（常に最新リリースを指す恒久リンク。すべての版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForRenPy/releases) にあります）をダウンロードして展開し、中の `spritestudio/` フォルダをプロジェクトの `game/` フォルダへコピーします。
-2. **変換**: プロジェクトのルート（`game/` と同じ階層）に `SpriteStudio_Source/` フォルダを作り、SpriteStudio のプロジェクトを `.sspj` だけでなくフォルダごとコピーします。Ren'Py ランチャーでプロジェクトを選び **プロジェクトの起動** を押すと、ゲームが始まる前にプロジェクトが `game/ss_assets/<プロジェクト名>/` へ変換されます（ランチャーは開発者モードでゲームを起動し、変換には開発者モードが必要です。配布したゲームが変換することはありません）。
+2. **変換**: プロジェクトのルート（`game/` と同じ階層）に `SpriteStudio_Source/` フォルダを作り、SpriteStudio のプロジェクトを `.sspj` だけでなくフォルダごとコピーします。Ren'Py ランチャーでプロジェクトを選び **プロジェクトの起動** を押すと、ゲームが始まる前に SpriteStudio のプロジェクトが `game/ss_assets/<プロジェクト名>/` へ変換されます。アニメーションファイル（`.ssae`）1 つにつき `.ssab` が 1 つでき、使う画像と並びます（ランチャーは開発者モードでゲームを起動し、変換には開発者モードが必要です。配布したゲームが変換することはありません）。
 
    ```
    MyGame/
@@ -65,21 +59,23 @@
            └── …
    ```
 
-3. **表示**: 変換したパックは、そのまま画像として使えます。名前は `.ssab` のファイル名を小文字にしたもので、アニメーションが属性になります。`game/script.rpy` に次のように書きます。
+3. **表示**: 変換した `.ssab`（パック）は、そのまま画像として使えます。名前はファイル名を小文字にしたもので、アニメーションが属性になります。`game/script.rpy` の、新しいプロジェクトなら `show eileen happy` がある行を `show ringo wait1` にします。
 
    ```renpy
    label start:
+
+       scene bg room
+
        show ringo wait1
-       "こんにちは！"
    ```
 
-   名前が分からないときは、ゲームの実行中に **Shift+B** を押してください。SpriteStudio Browserがパックとアニメーションを一覧にして再生し、貼り付けるスニペットをコピーしてくれます。
+   もう一度プロジェクトを起動すると、画面の下の中央で Ringo が待機のアニメーションを再生します。
 
-SpriteStudio で編集したら、ゲームの実行中に **Shift+R** を 1 回押してください。以後は保存するたびに変更が変換され、ゲームが自動で読み込み直されます。押すのは 1 回だけです。もう一度押すとオフになります（[ホットリロード](docs/ja/import.md#ホットリロード)）。
+   名前が分からないときは、ゲームの実行中に **Shift+B** を押してください。SpriteStudio Browserがパックとアニメーションを一覧にして再生し、貼り付けるだけのスニペットをプロジェクトのフォルダの `ss_snippets.txt` に保存してくれます。
 
-SpriteStudio のデータが手元に無くても始められます。[公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) が手頃です。
+SpriteStudio のデータが手元に無くても始められます。[公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) が手頃です。自分のアニメーションを作るには SpriteStudio 本体を使います（[製品サイト](https://www.webtech.co.jp/spritestudio/)）。
 
-**次に読む:** [再生と制御](docs/ja/usage.md) · [アセットの取り込み](docs/ja/import.md)（Ren'Py を起動せずに変換する方法も含む） · [制約と適用範囲](docs/ja/limitations.md)
+**次に読む:** [再生と制御](docs/ja/usage.md) · [アセットの取り込み](docs/ja/import.md)（SpriteStudio で編集したあとの[ホットリロード](docs/ja/import.md#ホットリロード)と、Ren'Py を起動せずに変換する方法も含む） · [制約と適用範囲](docs/ja/limitations.md)
 
 ## 🔗 関連リポジトリ
 

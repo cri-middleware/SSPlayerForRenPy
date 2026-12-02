@@ -4,7 +4,7 @@ SpriteStudio Player for Ren'Py を組み込んだゲームを各プラットフ�
 
 > このページは、標準の Ren'Py ランチャーで**自分のゲーム**をエクスポートする**ゲーム制作者**向けです。本リポジトリ内で作業する場合（デモやネイティブライブラリのビルド）は、以下の各エクスポートを自動化する開発者向けヘルパースクリプトを [ビルドガイド](development/build.md) にまとめています。
 
-全プラットフォーム共通: `game/spritestudio/libs/` には全プラットフォーム向けのネイティブライブラリが入っています。デスクトップと Web では、Ren'Py が必要なものをゲームに同梱します。Android と iOS では、後述のとおり一度だけ手で配置します。**アセット**（`.ssab`、`.ssqb`、テクスチャ、サウンド）は、`game/` の他のファイルと同じようにゲームに同梱されます。`SpriteStudio_Source/` の下のプロジェクトは同梱されません。
+全プラットフォーム共通: `game/spritestudio/libs/` には全プラットフォーム向けのネイティブライブラリが入っています。デスクトップと Web では、Ren'Py が必要なものをゲームに同梱します。Android と iOS では、後述のとおり一度だけ手で配置します。**アセット**（`.ssab`、テクスチャ、サウンド）は、`game/` の他のファイルと同じようにゲームに同梱されます。`SpriteStudio_Source/` の下のプロジェクトは同梱されません。
 
 ## デスクトップ向けエクスポート (Windows / macOS / Linux)
 
@@ -36,7 +36,7 @@ Ren'Py 標準の [RAPT](https://www.renpy.org/doc/html/android.html) を使い�
 Ren'Py 標準の [renios](https://www.renpy.org/doc/html/ios.html) を使います。**Xcode プロジェクト**を生成し、`.ipa` は Xcode でビルドします。**macOS + Xcode が必須**です。
 
 1. **Xcode プロジェクトを生成** — Ren'Py のランチャー（**iOS** → 初回は **Xcode プロジェクトディレクトリー選択**、続けて **Xcode プロジェクト作成**）、または同等の `<renpy> launcher ios_create . <xcode-project-dir>` CLI コマンドで生成します。
-2. **ネイティブライブラリを一度だけ埋め込む** — Xcode で app ターゲット → **General** → **Frameworks, Libraries, and Embedded Content** → **+** → *Add Files…* → `game/spritestudio/libs/ios/libssruntime.xcframework` → **Embed & Sign**。以降の `ios_populate` の再実行でも維持されます。
+2. **ネイティブライブラリを一度だけ埋め込む** — Xcode で app ターゲット → **General** → **Frameworks, Libraries, and Embedded Content** → **+** → *Add Files…* → `game/spritestudio/libs/ios/libssruntime.xcframework` → **Embed & Sign**。以降に **Xcode プロジェクト更新** を押しても維持されます。
 3. **ビルド** — **シミュレータ**を選んで **Run**（署名不要）、または signing team を設定し **Product > Archive** で実機 `.ipa` を生成します。
 
 ## Web (ブラウザ) 向けエクスポート

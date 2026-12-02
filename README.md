@@ -6,7 +6,7 @@
 
 ▶️ **[Try the live demo in your browser](https://cri-middleware.github.io/SSPlayerForRenPy/demo/)** — the bundled SpriteStudio animations running in Ren'Py Web.
 
-An extension (player) that plays **[SpriteStudio](https://www.webtech.co.jp/spritestudio/)** animations (`.ssab`) directly in [Ren'Py](https://www.renpy.org/). Animate the sprite art you already use (PNG / WebP) in a dedicated editor, then drop the finished animation into your project — with none of the long, complex ATL or heavy video files it would normally take.
+An extension (player) that plays **[SpriteStudio](https://www.webtech.co.jp/eng/spritestudio/)** animations (`.ssab`) directly in [Ren'Py](https://www.renpy.org/). Animate the sprite art you already use (PNG / WebP) in a dedicated editor, then drop the finished animation into your project — with none of the long, complex ATL or heavy video files it would normally take.
 
 ## ✨ Why use SpriteStudio with Ren'Py?
 
@@ -23,14 +23,8 @@ For detailed specifications, import procedures, and API references, please visit
 - [**Documentation site (hosted)**](https://cri-middleware.github.io/SSPlayerForRenPy/)
 - [**Documentation (English)**](./docs/en/index.md)
 - [**ドキュメント (日本語)**](./docs/ja/index.md)
-- [**For AI assistants**](https://cri-middleware.github.io/SSPlayerForRenPy/llms.txt) — these docs as Markdown: `llms.txt` indexes the pages and `llms-full.txt` holds all of them in one file
-- [**SpriteStudio Docs (portal)**](https://cri-middleware.github.io/SpriteStudio-Docs/) — the SDK and every official player in one place
-
-### Quick Links
-- [Setup Guide](docs/en/setup.md)
-- [Asset Import](docs/en/import.md)
-- [Usage Guide](docs/en/usage.md)
-- [Limitations & Scope](docs/en/limitations.md)
+- [**For AI assistants**](https://cri-middleware.github.io/SSPlayerForRenPy/llms.txt) — these docs as Markdown: `llms.txt` indexes the pages and `llms-full.txt` holds all of them in one file; the installed player carries the same pages in `game/spritestudio/`
+- [**SpriteStudio Docs (portal)**](https://cri-middleware.github.io/SpriteStudio-Docs/) — the SDK and every official player in one place, with a [plugin](https://cri-middleware.github.io/SpriteStudio-Docs/ai/) that tells your coding assistant about SpriteStudio
 
 ---
 
@@ -49,8 +43,8 @@ You need **Ren'Py 8.x** (the Python 3 line), and a project made in **SpriteStudi
    `game/` folder.
 2. **Convert**: Make a `SpriteStudio_Source/` folder in your project's root, beside `game/`, and
    copy your SpriteStudio project into it — the whole folder, not the `.sspj` alone. Select the
-   project in the Ren'Py launcher and press **Launch Project**: before the game starts, the project is converted into
-   `game/ss_assets/<project>/`. (The launcher starts games in developer mode, which the
+   project in the Ren'Py launcher and press **Launch Project**: before the game starts, your SpriteStudio project is converted into
+   `game/ss_assets/<project>/`, one `.ssab` for each of its animation files (`.ssae`) beside the images they use. (The launcher starts games in developer mode, which the
    converter needs; a game you ship never converts.)
 
    ```
@@ -74,26 +68,28 @@ You need **Ren'Py 8.x** (the Python 3 line), and a project made in **SpriteStudi
            └── …
    ```
 
-3. **Show**: Every converted pack is already an image, named after its `.ssab` in lower case,
-   with its animations as attributes. In `game/script.rpy`:
+3. **Show**: Every converted `.ssab` (a *pack*) is already an image, named after the file in lower case,
+   with its animations as attributes. In `game/script.rpy`, put `show ringo wait1` where a new project
+   has `show eileen happy`:
 
    ```renpy
    label start:
+
+       scene bg room
+
        show ringo wait1
-       "Hello!"
    ```
 
+   Launch the project again, and Ringo idles at the bottom centre.
+
    Not sure of a name? Press **Shift+B** in the running game: the SpriteStudio Browser lists every pack
-   and animation, plays them, and copies a snippet to paste.
+   and animation, plays them, and saves a ready-to-paste snippet to `ss_snippets.txt` in your project folder.
 
-After editing in SpriteStudio, press **Shift+R** once in the running game; from then on every save
-converts the change and reloads the game by itself. Press it only once — a second press turns it
-off ([hot reload](docs/en/import.md#hot-reload)).
-
-No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — the page is in Japanese, the downloads are not. [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character to start with.
+No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — the page is in Japanese, the downloads are not. [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character to start with. To make your own, you use SpriteStudio itself — see [its site](https://www.webtech.co.jp/eng/spritestudio/).
 
 **Read next:** [Usage Guide](docs/en/usage.md) · [Asset Import](docs/en/import.md) — including
-the converters that work without Ren'Py running · [Limitations & Scope](docs/en/limitations.md)
+[hot reload](docs/en/import.md#hot-reload) after editing in SpriteStudio, and the converters that
+work without Ren'Py running · [Limitations & Scope](docs/en/limitations.md)
 
 ## 🔗 Related Repositories
 
