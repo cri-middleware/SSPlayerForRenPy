@@ -3668,11 +3668,14 @@ init -10 python:
             return self._core.is_playing_forward()
 
         def ss_part_names(self):
+            """Every part's name in part-index order: ``ss_part_names()[i]``
+            names part ``i``."""
             self._ensure()
             return self._core.part_names()
 
         def ss_find_part_index(self, name):
-            """The index of the part ``name``, or -1 when the pack has none."""
+            """The index of the first part named ``name``, or -1 when the pack
+            has none."""
             self._ensure()
             return self._core.find_part_index(name)
 

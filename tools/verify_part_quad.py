@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Headless check for part outlines (`part_quad`) and `hit_test_part`.
+"""Headless check for part outlines (`part_quad`), `hit_test_part` and the
+part names it answers with.
 
   * Ringo, every animation, every other frame: a part with a cell is outlined
     by exactly the corners it is drawn with, and every vertex of a Mesh part
@@ -11,7 +12,9 @@
     player with no frame drawn yet have no outline;
   * `hit_test_part` answers with the front-most outline in draw order, takes
     a set of targets, and skips a name the pack lacks;
-  * the outlines are the last frame drawn's, still after `set_animation`.
+  * the outlines are the last frame drawn's, still after `set_animation`;
+  * with two parts sharing a name, `part_names` still lists every part in
+    part-index order and `find_part_index` finds the first of them.
 
 Plain CPython — no Ren'Py.
 
@@ -46,13 +49,15 @@ def check(label, good, detail=""):
     _ok = _ok and good
 
 
-def load(lib, rel):
+def load(lib, rel, edit=None):
     path = os.path.join(_GAME, "ss_assets", rel)
     if not os.path.exists(path):
         print(f"SKIP: {path} not found (run scripts/deploy-examples.* first)")
         return None
     with open(path, "rb") as f:
         data = f.read()
+    if edit is not None:
+        data = edit(data)
     return SSInternalPlayer(data, lib=lib, base_dir=os.path.dirname(rel),
                             resource_manager=RecordingResourceManager(),
                             pack_reader=filesystem_pack_reader(os.path.dirname(path)))
@@ -210,6 +215,39 @@ def check_hit(lib) -> None:
         p.close()
 
 
+def _rename_ear_l(data: bytes) -> bytes:
+    """Ringo with its part ``ear_l`` renamed ``ear_r``: the parts table holds
+    each name once, as a length-prefixed, NUL-terminated FlatBuffers string."""
+    old, new = b"\x05\0\0\0ear_l\0", b"\x05\0\0\0ear_r\0"
+    assert data.count(old) == 1, "Ringo.ssab no longer holds ear_l once"
+    return data.replace(old, new)
+
+
+def check_names(lib) -> None:
+    print("### part_names / find_part_index  a name two parts share")
+    p = load(lib, "Ringo/Ringo.ssab")
+    if p is None:
+        return
+    try:
+        want = p.part_names()
+        first, second = sorted((p.find_part_index("ear_r"), p.find_part_index("ear_l")))
+    finally:
+        p.close()
+    p = load(lib, "Ringo/Ringo.ssab", edit=_rename_ear_l)
+    try:
+        names = p.part_names()
+        check("every part listed, in part-index order", len(names) == len(want)
+              and names[first] == names[second] == "ear_r",
+              f"{len(names)} names for {len(want)} parts")
+        check("the name finds the first part", p.find_part_index("ear_r") == first,
+              f"{p.find_part_index('ear_r')} want {first}")
+        check("the old name finds nothing", p.find_part_index("ear_l") == -1)
+        bad = [i for i, n in enumerate(names) if i != second and p.find_part_index(n) != i]
+        check("every other name finds its own index", not bad, bad[:3])
+    finally:
+        p.close()
+
+
 def main() -> int:
     print("== part outline / hit test verification ==\n")
     lib = ssruntime.load_library()
@@ -217,6 +255,7 @@ def main() -> int:
     check_shape(lib)
     check_none(lib)
     check_hit(lib)
+    check_names(lib)
     print("\n== RESULT:", "ALL PASS" if _ok else "FAILURES PRESENT", "==")
     return 0 if _ok else 1
 

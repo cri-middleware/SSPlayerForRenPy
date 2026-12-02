@@ -191,7 +191,9 @@ class SSInternalPlayer:
             raise ValueError(
                 "not a valid .ssab pack (corrupt or truncated?): %r" % (e,)
             ) from e
-        self._part_index = {p.name: p.index for p in self._part_infos}
+        self._part_index = {}
+        for p in self._part_infos:
+            self._part_index.setdefault(p.name, p.index)
         # External-instance pack loader (merges into the shared texmap and
         # acquires via the shared rm). The root builds one; children share it so
         # an external pack is read + registered once for the whole tree.
@@ -1234,9 +1236,12 @@ class SSInternalPlayer:
 
     # -- part query ----------------------------------------------------
     def part_names(self) -> List[str]:
-        return list(self._part_index.keys())
+        """Every part's name in part-index order, so ``part_names()[i]`` names
+        part ``i``. A name shared by several parts appears once per part."""
+        return [p.name for p in self._part_infos]
 
     def find_part_index(self, name: str) -> int:
+        """The index of the first part named ``name``, or -1."""
         return self._part_index.get(name, -1)
 
     def part_transform(self, name: str):

@@ -7,6 +7,15 @@ and the version is the `ss_renpy` package version
 (`game/spritestudio/python/ss_renpy/__init__.py`, [PEP 440](https://peps.python.org/pep-0440/),
 e.g. `7.0.0b1`).
 
+## [Unreleased]
+
+### Fixed
+- **`ss_part_names()` stays in part-index order when parts share a name.** It
+  listed a shared name once, so every name after the repeat sat one place off
+  its part index and `ss_part_names()[hit]` could name the wrong part. It now
+  lists every part, and wherever a part is named, a shared name finds the first
+  of its parts rather than the last.
+
 ## [7.0.0b1] - 2026-11-18
 
 ### Added

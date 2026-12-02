@@ -277,7 +277,7 @@ $ ringo.ss_clear_attachments()
 | `ss_detach(child=None, part=None)` | Removes every attachment matching that child and / or part, and returns the number removed. With neither given it removes nothing |
 | `ss_clear_attachments()` | Removes every attachment and returns the number removed |
 | `ss_attachments()` | The current attachments as `(part_name, child)` pairs |
-| `ss_part_names()` / `ss_find_part_index(name)` | The pack's part names / one part's index (`-1` if the part is not in the asset) |
+| `ss_part_names()` / `ss_find_part_index(name)` | Every part's name, in part-index order / one part's index (`-1` if the part is not in the asset) |
 | `ss_is_part_hidden(name)` | Whether the part is hidden on the last rendered frame |
 | `ss_is_part_skinned_mesh(name)` | Whether the part is a bone-skinned mesh — a poor follow target (see the note below). Static, so it answers before the first frame |
 | `ss_part_transform(name)` | The part's transform for the last rendered frame, or `None` |
@@ -344,7 +344,7 @@ Design around it like this:
 - **Children draw in front of the whole sprite.** They cannot be inserted between parts, so a child cannot be made to pass behind the character's body.
 - The part name does not have to exist yet. A child registered for a part that is not in the current animation is simply not drawn, and starts riding on its own once the part appears.
 - Part names resolve against the parts of the pack the player itself is playing. **Parts inside an Instance part (the child animation) cannot be specified** (the Instance part itself can).
-- If several parts share a name, the **last** one in the pack is used, and `ss_part_names()` lists the name once, so its positions stop matching part indices. Rename duplicates in SpriteStudio when you need a specific one.
+- If several parts share a name, the **first** one in the pack is used. Rename duplicates in SpriteStudio when you need a specific one.
 - **A bone-skinned mesh part cannot be followed directly.** A mesh part bound to bones (a deforming part such as a hand or a face) has its vertices drawn by bone skinning, while the part's own transform stays at its setup node position — usually near the character root. So attaching a child to such a part makes the child snap near the root rather than onto the visible art. To follow that spot, add a **NULL** or **BonePoint** part at it in SpriteStudio and target that part's name instead; a bone or joint part works the same way. Ringo's hands, legs, ears and tail are skinned meshes, which is why the samples above use `bone_14`, a bone in its right hand. `ss_is_part_skinned_mesh("part_name")` reports whether a part is one of these — and `ss_attach` logs a one-time note (in `log.txt`) when it is handed such a target. A deform-only (rigid) mesh, which has no bones, follows fine and is not flagged.
 - **A part's skew is not carried to its follower.** SpriteStudio applies skew (shear) as a per-part deform that is *not* passed down to a part's children, and a follower behaves like a child — so a follower pinned to a sheared part rides its position, rotation and scale without the shear, and one under a sheared *parent* is unaffected by that parent's shear. This matches the editor. The art itself still draws sheared; only the pose a follower receives leaves skew out.
 - Several children can ride the same part, and one player can carry as many attachments as you like.
