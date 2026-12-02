@@ -23,7 +23,7 @@ does exactly that.
 
 from __future__ import annotations
 
-__version__ = "7.0.0b1"
+__version__ = "7.0.0b2"
 
 import os
 import sys
