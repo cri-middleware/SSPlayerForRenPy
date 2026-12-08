@@ -33,6 +33,22 @@ If a file update is detected during the startup initialization phase, the conver
 >
 > **The importer deletes nothing.** Remove or rename an `.ssae`, an image or a sound, and the file converted from it stays in `game/ss_assets/<project>/`, where it still loads, lists in the SpriteStudio Browser, is registered as an image and ships with the game. After each conversion the importer names such files on the console and counts them in the in-game notice; delete the ones nothing uses.
 
+### Converting without opening the game
+
+Ren'Py's lint runs the game's startup in developer mode without opening a window, so the Auto Importer runs in it as it does at launch: every project in `SpriteStudio_Source/` that changed is converted. A script, a CI job or a coding assistant converts through the Auto Importer this way. Run it from the Ren'Py SDK folder, as on Ren'Py's [Command Line Interface](https://www.renpy.org/doc/html/cli.html) page:
+
+```bash
+# macOS / Linux
+./renpy.sh path/to/my_game lint
+```
+
+```powershell
+# Windows
+.\lib\py3-windows-x86_64\python.exe renpy.py C:\path\to\my_game lint
+```
+
+Lint's exit status does not report a failed conversion; its output does. Each project converted prints `[SpriteStudio] Successfully converted <project>.`, and each one that failed prints `[SpriteStudio] Error converting <project>: <reason>`.
+
 ### Hot reload
 
 Press **`Shift + R`** once in the running game and you are done pressing it: the Auto Importer hands your `SpriteStudio_Source/` files to Ren'Py's autoreload, so from then on **saving in SpriteStudio re-imports and reloads the game on its own**. The change is picked up by modification time, only the updated project is re-converted, and the asset index is refreshed. Dropping a whole new project into the folder works the same way, as long as the folder held a project when the game last loaded; if it was empty, launch the game again. Each import reports itself in the running game — `SpriteStudio: imported Ringo`, or the same line naming what failed and pointing at the console.
@@ -143,27 +159,29 @@ From the [SpriteStudio-SDK Releases page](https://github.com/cri-middleware/Spri
 
 ### Basic Usage
 
-Open your terminal (Command Prompt or bash script) and execute the following command. The simplest way is to specify just the input file without the `-o` option.
+`ssconverter-cli` is for projects you keep outside `SpriteStudio_Source/`. The Auto Importer converts every project in that folder that its own record of the last conversion does not cover, so a folder another tool writes for one of them is converted again at the next launch in developer mode, and by lint.
+
+Open your terminal (Command Prompt or bash script) and pass the `.sspj` and, with `-o`, the folder in `game/ss_assets/` named after the project:
 
 ```bash
 # Basic Syntax
-ssconverter-cli <path_to_input.sspj>
+ssconverter-cli <path_to_input.sspj> -o game/ss_assets/<project>
 
 # Execution Example
-ssconverter-cli SpriteStudio_Source/Ringo/Ringo.sspj
+ssconverter-cli Characters/Ringo/Ringo.sspj -o game/ss_assets/Ringo
 ```
 
-- Executing the above generates a folder with the same name as the project (e.g., `Ringo/`) in the same directory as the `.sspj` file, and outputs the `.ssab` and image files inside it.
-- After conversion, move the generated folder into your Ren'Py project's `game/ss_assets/`, so the `.ssab` sits at `game/ss_assets/Ringo/Ringo.ssab`.
-- *If you want to output directly to an arbitrary location, you can use the `-o <output_directory_path>` option.*
+- The `.ssab` and image files go into the folder given, so the `.ssab` sits at `game/ss_assets/Ringo/Ringo.ssab`.
+- Without `-o`, a folder with the same name as the project (e.g., `Ringo/`) is generated beside the `.sspj`; move it into `game/ss_assets/`.
+- The run exits with a non-zero status when a path given does not exist, when no `.sspj` is found, or when a project fails to convert, and names each of them on stderr. For every binary it wrote, it prints a line, `Wrote <path> (animations: …)`, naming the animations you can show.
 
 ### Batch Processing via Directory Specification
 
-By specifying a directory path instead of a file, it will automatically find all `.sspj` projects within that directory and convert them all at once.
+By specifying a directory path instead of a file, it will automatically find all `.sspj` projects within that directory and convert them all at once. Each project is written beside its `.sspj` (`-o` takes one project only); move the folders into `game/ss_assets/`.
 
 ```bash
 # Batch convert all projects under the specified folder
-ssconverter-cli SpriteStudio_Source/
+ssconverter-cli Characters/
 ```
 This is very convenient when you want to convert and update animation data for multiple characters or scenes in one go.
 
