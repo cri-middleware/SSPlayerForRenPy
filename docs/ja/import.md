@@ -46,7 +46,7 @@ Ren'Py の lint は、ウィンドウを開かずに開発者モードでゲー�
 .\lib\py3-windows-x86_64\python.exe renpy.py C:\path\to\my_game lint
 ```
 
-変換に失敗しても、lint の終了ステータスには出ません。出力を読んでください。変換できたプロジェクトごとに `[SpriteStudio] Successfully converted <project>.`、失敗したプロジェクトごとに `[SpriteStudio] Error converting <project>: <理由>` の行が出ます。
+変換に失敗しても、lint の終了ステータスには出ません（`--error-code` を付けても同じです）。出力を読んでください。変換できたプロジェクトごとに `[SpriteStudio] Successfully converted <project>.`、失敗したプロジェクトごとに `[SpriteStudio] Error converting <project>: <理由>` の行が出ます。
 
 ### ホットリロード
 

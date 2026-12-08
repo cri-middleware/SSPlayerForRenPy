@@ -47,7 +47,7 @@ Ren'Py's lint runs the game's startup in developer mode without opening a window
 .\lib\py3-windows-x86_64\python.exe renpy.py C:\path\to\my_game lint
 ```
 
-Lint's exit status does not report a failed conversion; its output does. Each project converted prints `[SpriteStudio] Successfully converted <project>.`, and each one that failed prints `[SpriteStudio] Error converting <project>: <reason>`.
+Lint's exit status does not report a failed conversion, even with `--error-code`; its output does. Each project converted prints `[SpriteStudio] Successfully converted <project>.`, and each one that failed prints `[SpriteStudio] Error converting <project>: <reason>`.
 
 ### Hot reload
 
