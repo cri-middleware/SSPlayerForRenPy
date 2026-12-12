@@ -7,6 +7,13 @@ and the version is the `ss_renpy` package version
 (`game/spritestudio/python/ss_renpy/__init__.py`, [PEP 440](https://peps.python.org/pep-0440/),
 e.g. `7.0.0b1`).
 
+## [Unreleased]
+
+### Changed
+- **The FlatBuffers Python runtime in `game/spritestudio/python/flatbuffers/`
+  is 26.12.11, up from 25.12.19.** How a `.ssab` is read and drawn does not
+  change.
+
 ## [7.0.0b2] - 2026-12-02
 
 ### Fixed
