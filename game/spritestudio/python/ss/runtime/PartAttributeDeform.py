@@ -93,6 +93,16 @@ def PartAttributeDeformStartCoordinateVector(builder, numElems):
 def StartCoordinateVector(builder, numElems):
     return PartAttributeDeformStartCoordinateVector(builder, numElems)
 
+def PartAttributeDeformCreateCoordinateVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 4)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreateCoordinateVector(builder, data):
+    return PartAttributeDeformCreateCoordinateVector(builder, data)
+
 def PartAttributeDeformAddIndex(builder, index):
     builder.PrependUOffsetTRelativeSlot(1, flatbuffers.number_types.UOffsetTFlags.py_type(index), 0)
 
@@ -104,6 +114,16 @@ def PartAttributeDeformStartIndexVector(builder, numElems):
 
 def StartIndexVector(builder, numElems):
     return PartAttributeDeformStartIndexVector(builder, numElems)
+
+def PartAttributeDeformCreateIndexVector(builder, data):
+    data = list(data)
+    builder.StartVector(2, len(data), 2)
+    for item in reversed(data):
+        builder.PrependInt16(item)
+    return builder.EndVector()
+
+def CreateIndexVector(builder, data):
+    return PartAttributeDeformCreateIndexVector(builder, data)
 
 def PartAttributeDeformEnd(builder):
     return builder.EndObject()

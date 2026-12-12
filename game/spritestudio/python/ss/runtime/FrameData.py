@@ -265,6 +265,16 @@ def FrameDataStartPartsVector(builder, numElems):
 def StartPartsVector(builder, numElems):
     return FrameDataStartPartsVector(builder, numElems)
 
+def FrameDataCreatePartsVector(builder, data):
+    data = list(data)
+    builder.StartVector(144, len(data), 8)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreatePartsVector(builder, data):
+    return FrameDataCreatePartsVector(builder, data)
+
 def FrameDataAddCells(builder, cells):
     builder.PrependUOffsetTRelativeSlot(1, flatbuffers.number_types.UOffsetTFlags.py_type(cells), 0)
 
@@ -276,6 +286,16 @@ def FrameDataStartCellsVector(builder, numElems):
 
 def StartCellsVector(builder, numElems):
     return FrameDataStartCellsVector(builder, numElems)
+
+def FrameDataCreateCellsVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 4)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreateCellsVector(builder, data):
+    return FrameDataCreateCellsVector(builder, data)
 
 def FrameDataAddPartsColor(builder, partsColor):
     builder.PrependUOffsetTRelativeSlot(2, flatbuffers.number_types.UOffsetTFlags.py_type(partsColor), 0)
@@ -289,6 +309,16 @@ def FrameDataStartPartsColorVector(builder, numElems):
 def StartPartsColorVector(builder, numElems):
     return FrameDataStartPartsColorVector(builder, numElems)
 
+def FrameDataCreatePartsColorVector(builder, data):
+    data = list(data)
+    builder.StartVector(36, len(data), 4)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreatePartsColorVector(builder, data):
+    return FrameDataCreatePartsColorVector(builder, data)
+
 def FrameDataAddShaders(builder, shaders):
     builder.PrependUOffsetTRelativeSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(shaders), 0)
 
@@ -300,6 +330,16 @@ def FrameDataStartShadersVector(builder, numElems):
 
 def StartShadersVector(builder, numElems):
     return FrameDataStartShadersVector(builder, numElems)
+
+def FrameDataCreateShadersVector(builder, data):
+    data = list(data)
+    builder.StartVector(52, len(data), 4)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreateShadersVector(builder, data):
+    return FrameDataCreateShadersVector(builder, data)
 
 def FrameDataAddVertices(builder, vertices):
     builder.PrependUOffsetTRelativeSlot(4, flatbuffers.number_types.UOffsetTFlags.py_type(vertices), 0)
@@ -313,6 +353,16 @@ def FrameDataStartVerticesVector(builder, numElems):
 def StartVerticesVector(builder, numElems):
     return FrameDataStartVerticesVector(builder, numElems)
 
+def FrameDataCreateVerticesVector(builder, data):
+    data = list(data)
+    builder.StartVector(40, len(data), 4)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreateVerticesVector(builder, data):
+    return FrameDataCreateVerticesVector(builder, data)
+
 def FrameDataAddDeforms(builder, deforms):
     builder.PrependUOffsetTRelativeSlot(5, flatbuffers.number_types.UOffsetTFlags.py_type(deforms), 0)
 
@@ -324,6 +374,12 @@ def FrameDataStartDeformsVector(builder, numElems):
 
 def StartDeformsVector(builder, numElems):
     return FrameDataStartDeformsVector(builder, numElems)
+
+def FrameDataCreateDeformsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateDeformsVector(builder, data):
+    return FrameDataCreateDeformsVector(builder, data)
 
 def FrameDataAddDrawOrder(builder, drawOrder):
     builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(drawOrder), 0)
@@ -337,6 +393,16 @@ def FrameDataStartDrawOrderVector(builder, numElems):
 def StartDrawOrderVector(builder, numElems):
     return FrameDataStartDrawOrderVector(builder, numElems)
 
+def FrameDataCreateDrawOrderVector(builder, data):
+    data = list(data)
+    builder.StartVector(2, len(data), 2)
+    for item in reversed(data):
+        builder.PrependUint16(item)
+    return builder.EndVector()
+
+def CreateDrawOrderVector(builder, data):
+    return FrameDataCreateDrawOrderVector(builder, data)
+
 def FrameDataAddDrawBatches(builder, drawBatches):
     builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(drawBatches), 0)
 
@@ -349,6 +415,16 @@ def FrameDataStartDrawBatchesVector(builder, numElems):
 def StartDrawBatchesVector(builder, numElems):
     return FrameDataStartDrawBatchesVector(builder, numElems)
 
+def FrameDataCreateDrawBatchesVector(builder, data):
+    data = list(data)
+    builder.StartVector(16, len(data), 4)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreateDrawBatchesVector(builder, data):
+    return FrameDataCreateDrawBatchesVector(builder, data)
+
 def FrameDataAddMaskIndices(builder, maskIndices):
     builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(maskIndices), 0)
 
@@ -360,6 +436,16 @@ def FrameDataStartMaskIndicesVector(builder, numElems):
 
 def StartMaskIndicesVector(builder, numElems):
     return FrameDataStartMaskIndicesVector(builder, numElems)
+
+def FrameDataCreateMaskIndicesVector(builder, data):
+    data = list(data)
+    builder.StartVector(2, len(data), 2)
+    for item in reversed(data):
+        builder.PrependUint16(item)
+    return builder.EndVector()
+
+def CreateMaskIndicesVector(builder, data):
+    return FrameDataCreateMaskIndicesVector(builder, data)
 
 def FrameDataEnd(builder):
     return builder.EndObject()

@@ -84,6 +84,12 @@ def SsSequenceBinaryStartSequenceListVector(builder, numElems):
 def StartSequenceListVector(builder, numElems):
     return SsSequenceBinaryStartSequenceListVector(builder, numElems)
 
+def SsSequenceBinaryCreateSequenceListVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSequenceListVector(builder, data):
+    return SsSequenceBinaryCreateSequenceListVector(builder, data)
+
 def SsSequenceBinaryEnd(builder):
     return builder.EndObject()
 

@@ -123,6 +123,12 @@ def SequenceStartListVector(builder, numElems):
 def StartListVector(builder, numElems):
     return SequenceStartListVector(builder, numElems)
 
+def SequenceCreateListVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateListVector(builder, data):
+    return SequenceCreateListVector(builder, data)
+
 def SequenceEnd(builder):
     return builder.EndObject()
 
