@@ -41,7 +41,8 @@ If you find a bug, please open a [GitHub Issue](https://github.com/cri-middlewar
    It needs the runtime and the example data — see Development Environment below.
 4. Test your changes on screen by running the sample projects via `scripts/run-demo.sh` or `scripts\run-demo.ps1`.
    Rendering is not covered by the suite and has to be signed off this way.
-5. Submit a Pull Request targeting the `develop` branch with a clear description of the changes.
+5. Note what users will notice — a fix, a new feature, a change in behaviour, a dependency the release ships — under `## [Unreleased]` in `CHANGELOG.md`, adding the heading if there is none. A release gives that section its version and date.
+6. Submit a Pull Request targeting the `develop` branch with a clear description of the changes.
 
 ## Development Environment
 
@@ -158,7 +159,8 @@ Ren'Pyとのネイティブな統合と高いパフォーマンスを維持す�
 2. 既存の規約に従ってコードを記述してください。
 3. ヘッドレステストを実行してください: `scripts/run-tests.sh`（Windows は `scripts\run-tests.ps1`）。実行にはランタイムとサンプルデータが必要です（後述の「開発環境のセットアップ」を参照）。
 4. `scripts/run-demo.sh`（Windows は `scripts\run-demo.ps1`）でデモプロジェクトを実行し、画面上での動作確認を行ってください。描画はテストの対象外のため、この確認でしか担保できません。
-5. `develop` ブランチに向けて、変更内容を明確に記載したプルリクエストを送信してください。
+5. 利用者に見える変更（修正・機能の追加・挙動の変更・リリースに含まれる依存の更新）は、`CHANGELOG.md` の `## [Unreleased]` に書いてください。見出しが無ければ足してください。リリースのときに、その節に版と日付が付きます。
+6. `develop` ブランチに向けて、変更内容を明確に記載したプルリクエストを送信してください。
 
 ## 開発環境のセットアップ
 
