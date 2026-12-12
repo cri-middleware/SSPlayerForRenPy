@@ -149,6 +149,12 @@ def EffectNodeStartBehaviorVector(builder, numElems):
 def StartBehaviorVector(builder, numElems):
     return EffectNodeStartBehaviorVector(builder, numElems)
 
+def EffectNodeCreateBehaviorVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateBehaviorVector(builder, data):
+    return EffectNodeCreateBehaviorVector(builder, data)
+
 def EffectNodeEnd(builder):
     return builder.EndObject()
 

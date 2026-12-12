@@ -97,6 +97,12 @@ def SoundListStartTableDataVector(builder, numElems):
 def StartTableDataVector(builder, numElems):
     return SoundListStartTableDataVector(builder, numElems)
 
+def SoundListCreateTableDataVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateTableDataVector(builder, data):
+    return SoundListCreateTableDataVector(builder, data)
+
 def SoundListEnd(builder):
     return builder.EndObject()
 

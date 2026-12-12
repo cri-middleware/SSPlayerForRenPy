@@ -200,6 +200,16 @@ def CellStartTableCoordXVector(builder, numElems):
 def StartTableCoordXVector(builder, numElems):
     return CellStartTableCoordXVector(builder, numElems)
 
+def CellCreateTableCoordXVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateTableCoordXVector(builder, data):
+    return CellCreateTableCoordXVector(builder, data)
+
 def CellAddTableCoordY(builder, tableCoordY):
     builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(tableCoordY), 0)
 
@@ -212,6 +222,16 @@ def CellStartTableCoordYVector(builder, numElems):
 def StartTableCoordYVector(builder, numElems):
     return CellStartTableCoordYVector(builder, numElems)
 
+def CellCreateTableCoordYVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateTableCoordYVector(builder, data):
+    return CellCreateTableCoordYVector(builder, data)
+
 def CellAddTableIndexVertex(builder, tableIndexVertex):
     builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(tableIndexVertex), 0)
 
@@ -223,6 +243,16 @@ def CellStartTableIndexVertexVector(builder, numElems):
 
 def StartTableIndexVertexVector(builder, numElems):
     return CellStartTableIndexVertexVector(builder, numElems)
+
+def CellCreateTableIndexVertexVector(builder, data):
+    data = list(data)
+    builder.StartVector(2, len(data), 2)
+    for item in reversed(data):
+        builder.PrependUint16(item)
+    return builder.EndVector()
+
+def CreateTableIndexVertexVector(builder, data):
+    return CellCreateTableIndexVertexVector(builder, data)
 
 def CellEnd(builder):
     return builder.EndObject()

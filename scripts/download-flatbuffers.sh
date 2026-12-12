@@ -10,7 +10,7 @@ if [ "$#" -gt 0 ]; then
   exit 2
 fi
 
-FB_VERSION="v25.12.19"
+FB_VERSION="v26.12.11"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="$ROOT_DIR/game/spritestudio/python/flatbuffers"
 

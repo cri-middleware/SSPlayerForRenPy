@@ -97,6 +97,12 @@ def PartAttributeSignalStartParamsVector(builder, numElems):
 def StartParamsVector(builder, numElems):
     return PartAttributeSignalStartParamsVector(builder, numElems)
 
+def PartAttributeSignalCreateParamsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateParamsVector(builder, data):
+    return PartAttributeSignalCreateParamsVector(builder, data)
+
 def PartAttributeSignalEnd(builder):
     return builder.EndObject()
 

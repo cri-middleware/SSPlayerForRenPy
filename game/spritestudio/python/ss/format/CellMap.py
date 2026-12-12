@@ -166,6 +166,12 @@ def CellMapStartCellsVector(builder, numElems):
 def StartCellsVector(builder, numElems):
     return CellMapStartCellsVector(builder, numElems)
 
+def CellMapCreateCellsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCellsVector(builder, data):
+    return CellMapCreateCellsVector(builder, data)
+
 def CellMapEnd(builder):
     return builder.EndObject()
 
