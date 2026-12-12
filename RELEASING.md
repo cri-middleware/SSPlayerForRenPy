@@ -49,6 +49,12 @@ VERSION="${VERSION:?}" perl -pi -e 's/^__version__ = ".*"$/__version__ = "$ENV{V
 scripts/release-version.sh                       # must print the version
 ```
 
+Before dating it, read `## [Unreleased]` in `CHANGELOG.md` against what reached this branch since the last release, which the next block lists. Add an entry for a change users will notice that has none. An entry for a fix to a change made since the last release describes a problem no release had: fold it into that change's entry. Take out the entry for a change that was reverted.
+
+```bash
+git log --first-parent --format='%s%n%w(0,4,4)%b' "$(git describe --tags --abbrev=0)"..HEAD
+```
+
 Date the version's heading in `CHANGELOG.md` as `## [X.Y.Z] - YYYY-MM-DD`, adding the heading if the version has none yet, and commit:
 
 ```bash
@@ -282,6 +288,12 @@ git fetch origin --tags &&
 VERSION=<version>
 VERSION="${VERSION:?}" perl -pi -e 's/^__version__ = ".*"$/__version__ = "$ENV{VERSION}"/' game/spritestudio/python/ss_renpy/__init__.py
 scripts/release-version.sh                       # そのバージョンが出力されること
+```
+
+日付を入れる前に、`CHANGELOG.md` の `## [Unreleased]` を、前のリリースからこのブランチに入ったものと突き合わせます。次のブロックがそれを一覧にします。利用者に見える変更なのに項目が無ければ足します。前のリリースのあとに入れた変更をさらに直した修正は、どのリリースにも無かった問題の修正なので、その変更の項目に畳みます。revert した変更の項目は消します。
+
+```bash
+git log --first-parent --format='%s%n%w(0,4,4)%b' "$(git describe --tags --abbrev=0)"..HEAD
 ```
 
 `CHANGELOG.md` のそのバージョンの見出しに日付を入れて `## [X.Y.Z] - YYYY-MM-DD` とし（見出しがまだ無ければ足します）、コミットします。
