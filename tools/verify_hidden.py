@@ -175,7 +175,6 @@ def _rig(visible):
     """An InstanceRig around one stub child, bypassing the real constructor."""
     rig = object.__new__(InstanceRig)
     rig._rt = _StubRT(visible)
-    rig._independent = set()
     sub = _StubSub()
     rig._children = {7: _Child(None, 1, sub)}
     return rig, sub

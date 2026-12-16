@@ -251,10 +251,6 @@ class InstanceRig:
     def __init__(self, owner):
         self._rt = owner._rt
         self._children = {}   # part_index -> _Child
-        # part indices whose slot most recently stepped as independent. Fed from
-        # each step's result (no extra FFI, and the flag only changes on an
-        # EventInstance edge), so the per-frame redraw gate reads it for free.
-        self._independent = set()
         for p in owner._meta.instance_parts():
             sub = build_subplayer(owner, p)
             if sub is None:
@@ -268,20 +264,8 @@ class InstanceRig:
     def has(self) -> bool:
         return bool(self._children)
 
-    def has_independent(self) -> bool:
-        """Whether anything here still moves once the parent's head stops: a
-        slot running on its own clock, or a dependent child that itself hosts an
-        independent effect/instance. Liveness for the host's redraw gate."""
-        if self._independent:
-            return True
-        # A dependent (parent-synced) child can still contain an independent
-        # descendant that must keep animating while this parent is stopped.
-        return any(ch.sub._has_independent_rigs()
-                   for ch in self._children.values())
-
     def reset(self):
         """Re-arm slots and recurse (call when the parent replays / heads out)."""
-        self._independent.clear()
         for ch in self._children.values():
             self._rt.instance_slot_reset(ch.slot)
             ch.sub.reset_slots()
@@ -309,11 +293,6 @@ class InstanceRig:
         ev = self._rt.active_event_instance(part_index)
         r = self._rt.instance_slot_step(
             ch.slot, ev, ch.sub.ctx, parent_frame, dt, parent_looped)
-        # Cache independence off the step result (the gate then needs no FFI).
-        if r.independent:
-            self._independent.add(part_index)
-        else:
-            self._independent.discard(part_index)
         if r.transitioned:
             ch.sub.play()
         child_dt = self._child_dt(ch, dt)
@@ -358,20 +337,14 @@ class InstanceRig:
         For a part the Brain dropped from ``draw_order`` while hidden, which
         :func:`collect_ordered`'s draw-plan walk therefore never reaches. Steps
         the slot exactly as :meth:`collect` does (independent children must keep
-        advancing while off-screen),
-        caches independence for the redraw gate, then recurses into the child so
-        its own Instance/Effect slots keep advancing too — but builds no
-        renderables."""
+        advancing while off-screen), then recurses into the child so its own
+        Instance/Effect slots keep advancing too — but builds no renderables."""
         ch = self._children.get(part_index)
         if ch is None:
             return
         ev = self._rt.active_event_instance(part_index)
         r = self._rt.instance_slot_step(
             ch.slot, ev, ch.sub.ctx, parent_frame, dt, parent_looped)
-        if r.independent:
-            self._independent.add(part_index)
-        else:
-            self._independent.discard(part_index)
         if r.transitioned:
             ch.sub.play()
         ch.sub.step_slots_only(r.child_frame_no, r.child_looped,
