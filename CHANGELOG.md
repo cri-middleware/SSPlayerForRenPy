@@ -13,6 +13,11 @@ e.g. `7.0.0b1`).
 - **The FlatBuffers Python runtime in `game/spritestudio/python/flatbuffers/`
   is 26.12.11, up from 25.12.19.** How a `.ssab` is read and drawn does not
   change.
+- **Instance and Effect parts set to play independently hold while the player is
+  paused, stopped or finished**, as in SpriteStudio's preview. They used to play
+  on, and a player with one never stopped redrawing. The tick that ends the
+  animation still reaches them; with mixed animations, it is track 0 that
+  decides. `ss_resume()` carries them on, and `ss_play()` starts them over.
 
 ## [7.0.0b2] - 2026-12-02
 

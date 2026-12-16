@@ -478,16 +478,16 @@ class SSInternalPlayer:
         return self._rt.end_frame if self._rt else 0
 
     def is_animating(self) -> bool:
-        """True while something visibly moves: the head is advancing, or an
-        Instance/Effect child runs on its own clock. Only *independent* slots
-        justify motion once the head stops — dependent ones follow the parent
-        frame, so a finished/stopped player with them must not keep demanding
-        redraws (and emitting particles) forever."""
-        if self._rt and self._rt.is_playing and not self._rt.is_pausing:
-            return True
-        if self._stack_moves():
-            return True
-        return self._has_independent_rigs()
+        """True while something visibly moves: the head is advancing, or the
+        track stack is. Instance/Effect children add nothing of their own, the
+        independent ones included: they advance only while the head does."""
+        return self._head_plays() or self._stack_moves()
+
+    def _head_plays(self) -> bool:
+        """Whether playback runs and is not held. Track 0's state: it goes
+        false when track 0 finishes, whatever the other tracks do."""
+        rt = self._rt
+        return rt is not None and rt.is_playing and not rt.is_pausing
 
     def _stack_moves(self) -> bool:
         """Whether the clock runs and the track stack moves the pose on it,
@@ -499,16 +499,6 @@ class SSInternalPlayer:
         rt = self._rt
         return (rt is not None and rt.is_clock_playing
                 and not rt.is_clock_pausing and rt.is_stack_in_motion)
-
-    def _has_independent_rigs(self) -> bool:
-        """Whether any Instance/Effect slot — at this level or nested inside a
-        dependent child — still runs on its own clock. The recursive liveness
-        signal the redraw gate consults once the head has stopped."""
-        if self._effects is not None and self._effects.has_independent():
-            return True
-        if self._instances is not None and self._instances.has_independent():
-            return True
-        return False
 
     # -- playback control ----------------------------------------------
     def set_animation(self, name: Optional[str] = None) -> bool:
@@ -1152,7 +1142,14 @@ class SSInternalPlayer:
     def _advance(self, dt_ms: float) -> FramePlan:
         """Body of :meth:`update` (wrapped by it for the never-raises contract)."""
         rt = self._rt
-        dt_s = dt_ms / 1000.0
+        # What the Instance/Effect slots advance by: nothing unless playback
+        # runs. A slot moves an independent child by whatever it is handed and
+        # never looks at the parent, so without this the child plays on through
+        # a pause, a stop and the end. Read before the update, or the tick that
+        # ends playback would not reach the children. Only here, on the
+        # top-level animation: a child passes on what it got, and one that
+        # finished first does not hold its own.
+        dt_s = dt_ms / 1000.0 if self._head_plays() else 0.0
         frame_no = rt.update_ms(dt_ms)
         looped = rt.just_looped
         seek_frame, self._seek_landing = self._seek_landing, -1

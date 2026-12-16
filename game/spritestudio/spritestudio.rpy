@@ -2324,10 +2324,11 @@ init -10 python:
             if self._audio_channels_used:
                 self._audio_last_render = renpy.display.core.get_time()
             # Keep requesting redraws only while something is actually moving; an
-            # idle sprite (paused / stopped / play-once finished, no live rigs)
+            # idle sprite (paused / stopped / play-once finished)
             # renders an identical frame, so we let it go quiescent until a
             # control method (ss_play/ss_resume/ss_set_frame_no/ss_stop/...) re-arms
-            # it. is_animating() stays True while effects / instances run.
+            # it. Effects and instances hold with the animation, so they do not
+            # keep it awake.
             self._idle = not core.is_animating()
             if not self._idle:
                 renpy.redraw(self, 0)
