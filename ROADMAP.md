@@ -49,10 +49,16 @@ These need no new SDK API — the runtime already provides everything required. 
   for a localized label, is this side's work with no SDK roadmap entry.
 - [ ] **NineSlice parts** — Not drawn. The runtime hands over finished vertices, so this is a
   Player-side draw path; the SDK roadmap has no entry for it.
-- [ ] **Timeline events of Instance / Effect parts** — Only the root animation's UserData /
-  Signal / Audio events are surfaced. The SDK roadmap has no entry for them.
 - [ ] **Built into Ren'Py** — SpriteStudio support that ships with Ren'Py, as some other formats' does, so a
   project plays `.ssab` without `spritestudio/` copied into its `game/`. A wish, not scheduled: it
   rests on Ren'Py's maintainers taking it in, and on Ren'Py's own build producing the native cores
   for every platform it targets. Being BSD-3-Clause, the cores could come inside the Ren'Py SDK
   rather than as a separate download installed through the launcher.
+
+## Deliberate non-goals
+
+- **Events of an Instance part's child animation** — Only the UserData / Signal / Audio keys of
+  the animation an `SSPlayer` plays are surfaced, not those inside its Instance parts. It is the
+  rule for every player, set by the SDK porting guide
+  ([Events of instance children](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/libs/ssruntime/docs/30_core/30_events.md#5-events-of-instance-children)).
+  A key a game needs goes in the parent animation.
