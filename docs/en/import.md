@@ -152,7 +152,7 @@ For automated builds in CI/CD (Continuous Integration) or batch processing acros
 
 ### How to Download
 
-From the [SpriteStudio-SDK Releases page](https://github.com/cri-middleware/SpriteStudio-SDK/releases), download the `ssconverter-cli` executable suitable for your OS (e.g., a ZIP containing `ssconverter-cli.exe` for Windows) and extract it to a folder of your choice.
+Download the ZIP for your OS from the [table in the `ssconverter-cli` README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended) and extract it to a folder of your choice.
 
 > [!NOTE]
 > The `ssconverter-cli` binary is not bundled with SpriteStudio Player for Ren'Py. If you wish to use the CLI, please obtain it separately from the SDK repository.

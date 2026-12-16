@@ -141,7 +141,7 @@ CI/CD (継続的インテグレーション) での自動ビルドや、大規�
 
 ### ダウンロード方法
 
-[SpriteStudio-SDK の Releases ページ](https://github.com/cri-middleware/SpriteStudio-SDK/releases) から、お使いのOSに合った `ssconverter-cli` の実行可能ファイル（Windows向けは `ssconverter-cli.exe` 等が含まれたZIP）をダウンロードし、任意のフォルダに展開してください。
+[`ssconverter-cli` の README にある表](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md#ビルド済みバイナリ推奨)から、お使いのOSに合った ZIP をダウンロードし、任意のフォルダに展開してください。
 
 > [!NOTE]
 > `ssconverter-cli` バイナリは、SpriteStudio Player for Ren'Py には同梱されていません。CLI を利用する場合は SDK リポジトリ側から別途取得してください。
