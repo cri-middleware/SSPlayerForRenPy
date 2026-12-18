@@ -134,7 +134,8 @@ def start_initial(core, animation, loop: int, speed: float,
     each ``FramePlan.finished`` -- the core has no notion of a queue. A clip
     that is not the last plays once; the last plays ``loop`` times.
     ``still`` holds the first frame by pausing, which also stops the redraws
-    (a speed of 0 would draw the same frame every frame).
+    (a speed of 0 would draw the same frame every frame). The frame is drawn,
+    and its events wait for a resume.
 
     Raises when the pack lacks the animation, naming ``pack`` and the name.
     """
@@ -164,7 +165,8 @@ def start_initial(core, animation, loop: int, speed: float,
 def restore(core, animation: Optional[str], speed: float, loop: int,
             frame: float, state: str = PLAYING,
             section: Optional[Sequence[int]] = None,
-            remaining: Optional[int] = None) -> bool:
+            remaining: Optional[int] = None,
+            start_unreported: bool = False) -> bool:
     """Put a freshly built ``core`` back on ``animation`` at ``frame``.
 
     ``loop`` is the count the core last ran with, which already encodes the
@@ -185,9 +187,15 @@ def restore(core, animation: Optional[str], speed: float, loop: int,
         start. ``PAUSED`` then holds that frame.
 
     The head was already on that frame before the save, so what it lands on is
-    not reported again. Returns False, having changed nothing that matters, when
-    the pack no longer has ``animation`` (it was re-exported since the save); the
-    caller then starts afresh rather than leave the core with nothing set up.
+    not reported again -- unless ``start_unreported``: the run had started and
+    no update had reported its start frame yet, as when ``pause()`` follows
+    ``play()`` at once. A seek would report the frame and be discarded with it,
+    so the run starts on that frame instead, and its events wait for the clock
+    as the ones it stands in for did.
+
+    Returns False, having changed nothing that matters, when the pack no longer
+    has ``animation`` (it was re-exported since the save); the caller then
+    starts afresh rather than leave the core with nothing set up.
     """
     core.set_speed_scale(speed)
     core.set_loop_count(loop)
@@ -197,12 +205,17 @@ def restore(core, animation: Optional[str], speed: float, loop: int,
         core.set_animation_section(section[0], section[1])
     if state in (STOPPED, FINISHED):
         core.set_frame_no(frame)
+        core.discard_landing()
+        return True
+    if start_unreported:
+        core.play(start_frame=frame)
     else:
         core.play()
         core.set_frame_no(frame)
-        if remaining:
-            core.set_remaining_loops(remaining)
-        if state == PAUSED:
-            core.pause()
-    core.discard_landing()
+    if remaining:
+        core.set_remaining_loops(remaining)
+    if state == PAUSED:
+        core.pause()
+    if not start_unreported:
+        core.discard_landing()
     return True

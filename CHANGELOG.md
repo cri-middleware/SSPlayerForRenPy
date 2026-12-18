@@ -18,6 +18,16 @@ e.g. `7.0.0b1`).
   on, and a player with one never stopped redrawing. The tick that ends the
   animation still reaches them; with mixed animations, it is track 0 that
   decides. `ss_resume()` carries them on, and `ss_play()` starts them over.
+- **The events of the frame playback starts on wait until playback moves.**
+  `ss_pause()` right after `ss_play()` fired that frame's user data, signals
+  and sounds at once, though the player stood still; the first frame drawn
+  after `ss_resume()` fires them now, once. `ss_stop()` right after
+  `ss_play()` no longer fires them, and the next `ss_play()` fires its own.
+  `show <tag> still` shows its first frame without them until `ss_resume()`,
+  and an animation laid on track 0 while paused waits the same way. A save
+  made while they wait keeps them for the `ss_resume()` after a load or a
+  rollback. A game that relied on them arriving while paused receives them on
+  resume. Seeks and sections report the frame they land on as before.
 
 ## [7.0.0b2] - 2026-12-02
 

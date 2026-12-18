@@ -48,7 +48,7 @@ label start:
     r attack "Attack! (It automatically returns to wait1 when attack1 ends)"
 ```
 
-Name several attributes to play them in turn, as a list in `aliases` does: `show ringo attack1 wait1` plays attack1 once, then wait1 under the player's `loop`. Add `still` to stop instead: `show ringo dead still` plays dead once and stays on its last frame, and `show ringo still` holds the first frame of the animation the image starts on. A pack with its own `still` animation or alias plays that instead. In the Interactive Director, `still` toggles on and off without replacing the animation shown.
+Name several attributes to play them in turn, as a list in `aliases` does: `show ringo attack1 wait1` plays attack1 once, then wait1 under the player's `loop`. Add `still` to stop instead: `show ringo dead still` plays dead once and stays on its last frame, and `show ringo still` holds the first frame of the animation the image starts on, its user data, signals and sounds waiting until `ss_resume()`. A pack with its own `still` animation or alias plays that instead. In the Interactive Director, `still` toggles on and off without replacing the animation shown.
 
 > [!NOTE]
 > **Keep the attributes on the `SSPlayer` image, and scale or place it when you show it.** An image defined with an ATL block or `At()` around the player is a Transform, and a Transform takes no attributes — Ren'Py's rule, not this player's — so `show ringo happy` on such an image fails in developer mode and is ignored in a release. Put the transform on the show instead, `show ringo happy at half`, or on every show of the tag that has no `at` with Ren'Py's `config.tag_transform`:
@@ -506,6 +506,9 @@ image boss = SSPlayer(
 
 > [!NOTE]
 > **Events under [animation mixing](#mixing-animations).** Each event comes from one animation, and carries `source`: the handle of the animation that fired it (`ss_track_main_source()` / `ss_add_track_source()` hand out the same handles). By default only track 0's animation fires. In a crossfade on track 0 that is the incoming side, from the first frame of the fade, while the outgoing side falls silent as the fade begins — so the events the outgoing animation reaches during the fade are not reported, which a game that counts them will notice. `ss_set_track_outgoing_event_threshold(0, 0.5)` lets the outgoing side fire through the first half of each fade on track 0 (the setting stays), and `ss_set_source_event_threshold(handle, 0.0)` lets a layered animation fire.
+
+> [!NOTE]
+> **The frame playback starts on fires once playback moves.** Its keys fire with the first frame drawn while the player plays. `ss_pause()` right after `ss_play()` shows that frame with no event and no sound, and `ss_resume()` fires them, once; `ss_stop()` right after it drops them, and the next `ss_play()` fires its own. The same goes for `still`, and for an animation laid on track 0 by `ss_crossfade()` or `ss_set_track_animation()` while the player is paused. A save keeps them waiting, so `ss_resume()` after a load or a rollback still fires them. Moving the playhead in the meantime with `ss_set_frame_no()` or a section reports the frame it lands on instead, paused or not.
 
 To read the events from your script instead, call `ss_poll_events()`: it returns what happened since the last call, one entry per frame, each with `.frame_index`, `.users`, `.signals` and `.audios`. The demo's [`scene_viewer.rpy`](https://github.com/cri-middleware/SSPlayerForRenPy/blob/HEAD/game/scene_viewer.rpy) reads it in `ss_drain_events()`.
 
