@@ -48,7 +48,7 @@ label start:
     r attack "攻撃！ (attack1 が終わると自動的に wait1 に戻ります)"
 ```
 
-属性を複数並べると、`aliases` のリストと同じように順番に再生します。`show ringo attack1 wait1` は attack1 を 1 回再生してから、プレイヤーの `loop` に従って wait1 を再生します。`still` を付けると止まります。`show ringo dead still` は dead を 1 回再生して最後の絵で止まり、`show ringo still` は画像が最初に再生するアニメーションの最初の絵で止まります。パックに `still` という名前のアニメーションやエイリアスがあるときは、そちらを再生します。インタラクティブディレクターでは、`still` は表示中のアニメーションを差し替えずにオン・オフできます。
+属性を複数並べると、`aliases` のリストと同じように順番に再生します。`show ringo attack1 wait1` は attack1 を 1 回再生してから、プレイヤーの `loop` に従って wait1 を再生します。`still` を付けると止まります。`show ringo dead still` は dead を 1 回再生して最後の絵で止まり、`show ringo still` は画像が最初に再生するアニメーションの最初の絵で止まり、その絵のユーザーデータ・シグナル・音は `ss_resume()` まで待ちます。パックに `still` という名前のアニメーションやエイリアスがあるときは、そちらを再生します。インタラクティブディレクターでは、`still` は表示中のアニメーションを差し替えずにオン・オフできます。
 
 > [!NOTE]
 > **属性は `SSPlayer` の画像に持たせ、拡大縮小や配置は表示するときに指定してください。** ATL ブロックや `At()` でプレイヤーを包んで定義した画像は Transform で、Transform は属性を受け付けません（このプレイヤーではなく Ren'Py の決まりです）。そのため、そうした画像に `show ringo happy` と書くと、開発者モードではエラーになり、リリースでは無視されます。変形は `show ringo happy at half` のように表示のほうに付けるか、Ren'Py の `config.tag_transform` で、`at` の無いそのタグの表示すべてに付けてください。
@@ -506,6 +506,9 @@ image boss = SSPlayer(
 
 > [!NOTE]
 > **[アニメーションのブレンド](#mixing-animations)中のイベント。** イベントはそれぞれ 1 つのアニメーションから出ていて、それを出したアニメーションのハンドルを `source` に持っています（`ss_track_main_source()` / `ss_add_track_source()` が返すものと同じハンドルです）。既定でイベントを出すのはトラック 0 のアニメーションだけです。トラック 0 のクロスフェードでは、それは入ってくる側で、フェードの最初のフレームから出します。出ていく側はフェードの開始と同時に出さなくなるので、フェード中に出ていく側が通過するイベントは報告されません（イベントを数えているゲームでは差が出ます）。`ss_set_track_outgoing_event_threshold(0, 0.5)` にすると、トラック 0 のフェードの前半は出ていく側も出します（設定は残ります）。重ねたアニメーションに出させるには `ss_set_source_event_threshold(handle, 0.0)` を使います。
+
+> [!NOTE]
+> **再生を始めるフレームのイベントは、再生が動き出してから届きます。** そのフレームのキーは、再生中に描かれる最初のフレームで発火します。`ss_play()` の直後に `ss_pause()` すると、そのフレームはイベントも音も無く表示され、`ss_resume()` で 1 回だけ発火します。`ss_play()` の直後に `ss_stop()` すると発火せず、次の `ss_play()` がその再生の分を発火します。`still` も、一時停止中に `ss_crossfade()` や `ss_set_track_animation()` でトラック 0 に置いたアニメーションも同じです。待っている状態はセーブに残るので、ロードやロールバックの後の `ss_resume()` でも発火します。その間に `ss_set_frame_no()` や区間設定で再生位置を動かすと、代わりに着いたフレームを報告します（一時停止中でも同じです）。
 
 スクリプトの側から読むときは `ss_poll_events()` を呼びます。前回の呼び出しからの出来事をフレームごとに返し、それぞれが `.frame_index`・`.users`・`.signals`・`.audios` を持ちます。デモの [`scene_viewer.rpy`](https://github.com/cri-middleware/SSPlayerForRenPy/blob/HEAD/game/scene_viewer.rpy) は `ss_drain_events()` でこれを読んでいます。
 

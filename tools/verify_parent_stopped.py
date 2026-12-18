@@ -13,6 +13,8 @@ here, on ``overall/Instance.ssab`` and ``overall/Effect.ssab``:
   * track 0 finishing holds the children though another track plays on;
   * a seek and an override made while held are still drawn, and an effect
     shown again while held has its particles;
+  * every call that moves the playhead of a paused, stopped or finished
+    parent draws the destination, with the children that follow its frame;
   * ``play()`` followed at once by ``pause()`` / ``stop()`` draws the first frame.
 
 Plain CPython — no Ren'Py.
@@ -274,6 +276,69 @@ def check_seek_while_held(lib) -> None:
             p.close()
 
 
+def _synced(p):
+    """part index -> frame, of the children that follow the parent's frame."""
+    indep = _independent(p)
+    return {i: c.sub.frame_no
+            for i, c in p._instances._children.items() if i not in indep}
+
+
+# Each call that moves track 0's head, and the frame it lands on.
+_MOVES = (
+    ("set_frame_no", lambda p: p.set_frame_no(40), 40),
+    ("set_animation_section", lambda p: p.set_animation_section(30, 50), 30),
+    ("set_track_frame(0)", lambda p: p.set_track_frame(0, 40), 40),
+    ("set_source_frame", lambda p: p.set_source_frame(p.track_main_source(0), 40), 40),
+    ("set_track_animation(0)", lambda p: p.set_track_animation(0, _ANIM), 0),
+    ("crossfade(0)", lambda p: p.crossfade(0, _ANIM, 100.0), 0),
+)
+
+
+def check_moves_while_held(lib) -> None:
+    print("### every move of a held parent's head is drawn, and its synced children follow")
+    for what in ("pause", "stop", "finished"):
+        for name, move, dest in _MOVES:
+            p = _player(lib, _INSTANCE, loop=1 if what == "finished" else -1)
+            # The same history and the same move, made while playing: where a
+            # slot lands after a jump is the runtime's call, and holding the
+            # parent must not change it.
+            ref = _player(lib, _INSTANCE) if what != "finished" else None
+            try:
+                if what == "finished":
+                    for _ in range(p.total_frames * 4):
+                        if p.update(_DT).finished:
+                            break
+                    else:
+                        _fail("the animation did not finish")
+                        continue
+                else:
+                    _run(p, 20)
+                    _run(ref, 20)
+                    getattr(p, what)()
+                old_picture = _picture(p.update(0.0))
+                old = _synced(p)
+                # set_frame_no returns nothing; the others False when refused.
+                if move(p) is False:
+                    _fail(f"{what}/{name}: refused")
+                    continue
+                # The render the move's redraw brings: an idle player hands it no time.
+                plan = p.update(0.0)
+                if plan.frame_no != float(dest) or _picture(plan) == old_picture:
+                    _fail(f"{what}/{name}: drew frame {plan.frame_no}, want {dest}")
+                if _synced(p) == old:
+                    _fail(f"{what}/{name}: no synced child moved")
+                if ref is not None:
+                    move(ref)
+                    ref.update(0.0)
+                    if _synced(p) != _synced(ref):
+                        _fail(f"{what}/{name}: the synced children are not "
+                              f"where a playing parent puts them")
+            finally:
+                p.close()
+                if ref is not None:
+                    ref.close()
+
+
 def check_first_frame(lib) -> None:
     print("### play() then pause() / stop() at once draws the first frame")
     for path in (_INSTANCE, _EFFECT):
@@ -342,7 +407,8 @@ def main() -> int:
     lib = ssruntime.load_library()
     print("== Independent children follow the parent's play state ==\n")
     for check in (check_held, check_finish, check_child_finishes_first,
-                  check_mixing, check_seek_while_held, check_first_frame,
+                  check_mixing, check_seek_while_held, check_moves_while_held,
+                  check_first_frame,
                   check_effect_held):
         check(lib)
     print("\n== RESULT:", "ALL PASS" if not _failures

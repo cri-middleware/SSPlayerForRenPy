@@ -1311,6 +1311,12 @@ init -10 python:
         # a store global) so it is never saved/rolled back with the game state.
         _audio_live = set()
 
+        # Whether the run had started without its start frame reported (see
+        # SSInternalPlayer.start_unreported), recorded with the head. On the
+        # class as well, so a save made before it was recorded loads as False:
+        # the head is put back as it always was.
+        _saved_start_unreported = False
+
         def __init__(self, ssab, animation=None,
                      loop=-1, speed=1.0, sub_frame=True, frame_skip=True,
                      size=None, attachments=None,
@@ -1440,6 +1446,7 @@ init -10 python:
             self._saved_loop = self._initial_loop
             self._saved_remaining = None
             self._saved_state = host_state.PLAYING
+            self._saved_start_unreported = False
             # Whether the run has completed. A rebuilt core comes back stopped,
             # not finished, so ss_is_finished reads this as well as the Brain.
             self._finished = False
@@ -1754,7 +1761,7 @@ init -10 python:
                     restored = host_state.restore(
                         self._core, anim, self.speed, self._saved_loop,
                         self._saved_frame, self._saved_state, self._section,
-                        self._saved_remaining)
+                        self._saved_remaining, self._saved_start_unreported)
                 if not restored:
                     # Never shown, or the saved animation is gone (the pack
                     # was re-exported since the save): start afresh rather
@@ -1787,7 +1794,8 @@ init -10 python:
 
         def _record_playback(self, core):
             """Record what a rebuilt core is put back on: the head, the loop
-            count the core runs with, and whether it plays (host_state.restore).
+            count the core runs with, whether it plays, and whether its start
+            frame is still to be reported (host_state.restore).
 
             render() records it every frame, and so does each call that moves
             it. A save can come before the player is drawn again -- one that is
@@ -1797,6 +1805,7 @@ init -10 python:
             self._saved_frame = core.frame_no
             self._saved_loop = core.loop_count
             state = self._saved_state = host_state.playback_state(core)
+            self._saved_start_unreported = core.start_unreported
             # STOPPED says nothing about the run: that is what a rebuilt core
             # reads after it finished.
             if state == host_state.FINISHED:

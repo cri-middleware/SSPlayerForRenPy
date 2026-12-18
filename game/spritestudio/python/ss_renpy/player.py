@@ -209,6 +209,8 @@ class SSInternalPlayer:
 
         self._rt = ssruntime.SSRuntime(lib)
         self._seek_landing = -1
+        # See start_unreported.
+        self._start_unreported = False
         self._rt.configure(coordinate_system=coordinate_system, origin=origin)
         self._rt.load_ssab_bytes(ssab_data)
 
@@ -489,6 +491,24 @@ class SSInternalPlayer:
         rt = self._rt
         return rt is not None and rt.is_playing and not rt.is_pausing
 
+    def _clock_runs(self) -> bool:
+        """Whether the character's clock runs and is not held: what lets an
+        update report a start."""
+        rt = self._rt
+        return (rt is not None and rt.is_clock_playing
+                and not rt.is_clock_pausing)
+
+    @property
+    def start_unreported(self) -> bool:
+        """Whether track 0 has started and no update has reported its start
+        frame yet. The Brain keeps that report while the clock is held or
+        stopped, so ``pause()`` right after ``play()`` puts it off until
+        ``resume()``; a seek or a section drops it, and ``stop()`` with it.
+
+        Kept here because the Brain does not say, and a host that rebuilds the
+        core has to know whether those events are still to come."""
+        return self._start_unreported
+
     def _stack_moves(self) -> bool:
         """Whether the clock runs and the track stack moves the pose on it,
         beyond track 0's own animation: a fade in flight, or another source
@@ -519,6 +539,8 @@ class SSInternalPlayer:
         if not self._rt.setup_animation(name):
             return False
         self._current_animation = name
+        # The setup parks the head without starting it.
+        self._start_unreported = False
         # The loop count is per-transition, so re-apply ours. Speed and frame
         # skipping survive setup_animation on their own; they
         # are pushed anyway, because this is the one place a value set before the
@@ -545,7 +567,9 @@ class SSInternalPlayer:
     def play(self, start_frame: float = -1.0) -> None:
         """Start playback. ``start_frame >= 0`` begins there; otherwise heads
         out from the section start -- this is not a resume, which is
-        :meth:`resume`."""
+        :meth:`resume`. The start frame's events come with the first update
+        the clock runs in: a :meth:`pause` at once holds them until
+        :meth:`resume`, and a :meth:`stop` drops them."""
         if self._current_animation is None:
             self.set_animation(None)
         self._reset_slots()
@@ -558,6 +582,7 @@ class SSInternalPlayer:
             self._rt.play_with_start_frame(start_frame)
         else:
             self._rt.play()
+        self._start_unreported = True
         # Re-arm the finished edge: is_finished stays latched until this point,
         # so replaying must drop our copy of it to report the next completion.
         self._was_finished = False
@@ -695,6 +720,8 @@ class SSInternalPlayer:
         # never mistakes a commanded stop() for a completion.
         if self._rt:
             self._rt.stop()
+        # The Brain drops a start it has not reported; the next play reports its own.
+        self._start_unreported = False
 
     def set_loop_count(self, count: int) -> None:
         self._loop = count
@@ -731,6 +758,7 @@ class SSInternalPlayer:
         if self._rt:
             self._rt.set_frame_no(frame)
             self._seek_landing = math.floor(self._rt.frame_no)
+            self._start_unreported = False
 
     def set_animation_section(self, start: int, end: int) -> bool:
         """False, changing nothing, when the Brain refuses the section: both
@@ -739,6 +767,7 @@ class SSInternalPlayer:
             return False
         # The head moved to the section's edge, as a seek moves it.
         self._seek_landing = math.floor(self._rt.frame_no)
+        self._start_unreported = False
         return True
 
     def discard_landing(self) -> None:
@@ -749,6 +778,9 @@ class SSInternalPlayer:
         restores a pose, or holds one, is not reaching the frame: one tick of no
         time lets the Brain report it, and nobody hears."""
         if self._rt:
+            # A held clock keeps a start's report; a running one hands it over.
+            if self._start_unreported and self._clock_runs():
+                self._start_unreported = False
             self._rt.update_ms(0.0)
         self._seek_landing = -1
 
@@ -842,6 +874,9 @@ class SSInternalPlayer:
         self._current_animation = name
         if self._evt is not None:
             self._evt.select(name)
+        # Laid on the track, it starts, and its start waits for the clock as
+        # play()'s does.
+        self._start_unreported = True
         # The loop count belongs to the animation, so the incoming one starts
         # looping forever; put this Player's count back on it, as set_animation
         # does. Speed, direction, frame-rate override and frame skip belong to
@@ -928,6 +963,7 @@ class SSInternalPlayer:
         # Track 0's playhead is the character's, so moving it is a seek.
         if t == 0:
             self._seek_landing = math.floor(self._rt.frame_no)
+            self._start_unreported = False
         return True
 
     def track_frame(self, track) -> Optional[float]:
@@ -1095,6 +1131,7 @@ class SSInternalPlayer:
         # Track 0's main source is the character's playhead, so moving it is a seek.
         if s == self._rt.track_main_source(0):
             self._seek_landing = math.floor(self._rt.frame_no)
+            self._start_unreported = False
         return True
 
     def source_frame(self, source) -> Optional[float]:
@@ -1150,6 +1187,9 @@ class SSInternalPlayer:
         # top-level animation: a child passes on what it got, and one that
         # finished first does not hold its own.
         dt_s = dt_ms / 1000.0 if self._head_plays() else 0.0
+        # The first update the clock runs in reports the start frame.
+        if self._start_unreported and self._clock_runs():
+            self._start_unreported = False
         frame_no = rt.update_ms(dt_ms)
         looped = rt.just_looped
         seek_frame, self._seek_landing = self._seek_landing, -1
