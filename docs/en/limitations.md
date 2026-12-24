@@ -32,6 +32,7 @@ This page covers what is specific to **this** player. The constraints that come 
 > - **Seeking does not scrub audio.** A sound fires only when the playhead crosses its frame during playback; jumping the frame (`ss_set_frame_no`, or `ss_set_track_frame` on track 0) neither scrubs nor re-fires skipped sounds, and does not sound the frame it lands on; `on_audio` still reports its keys.
 > - **Sound outlives the playback that started it.** `ss_pause()` and `ss_stop()` end the *animation*, not the sound — SpriteStudio has no infinite loop (`loop_num` is a play count), so every sound ends on its own, and one that outlasts its animation is the animation data's business. Call `ss_stop_audio()` where you do want silence.
 > - **Stopping a hand-managed player.** `hide` / `scene` stops its sound at once. If instead you keep an `SSPlayer` in a variable and replace it yourself, call `ss_stop_audio()` to stop immediately — otherwise it is auto-stopped within ~0.25s of leaving the screen.
+> - **The formats are the ones Ren'Py plays:** Opus, Ogg Vorbis, MP3, MP2, FLAC, and WAV (16-bit PCM only), as [its documentation](https://www.renpy.org/doc/html/audio.html) lists. **mp3** is the one to prefer for the sounds in your SpriteStudio project. A sound in any other format, such as m4a, does not play.
 > - **Ship the sound files** alongside the `.ssab` (they resolve relative to it, like textures); a missing file is skipped.
 
 ## Performance & Platform
