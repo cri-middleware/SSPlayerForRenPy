@@ -99,6 +99,16 @@ def EmbeddedAssetStartDataVector(builder, numElems):
 def StartDataVector(builder, numElems):
     return EmbeddedAssetStartDataVector(builder, numElems)
 
+def EmbeddedAssetCreateDataVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateDataVector(builder, data):
+    return EmbeddedAssetCreateDataVector(builder, data)
+
 def EmbeddedAssetEnd(builder):
     return builder.EndObject()
 

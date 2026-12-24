@@ -321,6 +321,12 @@ def SsAnimeBinaryStartPartsVector(builder, numElems):
 def StartPartsVector(builder, numElems):
     return SsAnimeBinaryStartPartsVector(builder, numElems)
 
+def SsAnimeBinaryCreatePartsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePartsVector(builder, data):
+    return SsAnimeBinaryCreatePartsVector(builder, data)
+
 def SsAnimeBinaryAddAnimations(builder, animations):
     builder.PrependUOffsetTRelativeSlot(4, flatbuffers.number_types.UOffsetTFlags.py_type(animations), 0)
 
@@ -332,6 +338,12 @@ def SsAnimeBinaryStartAnimationsVector(builder, numElems):
 
 def StartAnimationsVector(builder, numElems):
     return SsAnimeBinaryStartAnimationsVector(builder, numElems)
+
+def SsAnimeBinaryCreateAnimationsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateAnimationsVector(builder, data):
+    return SsAnimeBinaryCreateAnimationsVector(builder, data)
 
 def SsAnimeBinaryAddCellmaps(builder, cellmaps):
     builder.PrependUOffsetTRelativeSlot(5, flatbuffers.number_types.UOffsetTFlags.py_type(cellmaps), 0)
@@ -345,6 +357,12 @@ def SsAnimeBinaryStartCellmapsVector(builder, numElems):
 def StartCellmapsVector(builder, numElems):
     return SsAnimeBinaryStartCellmapsVector(builder, numElems)
 
+def SsAnimeBinaryCreateCellmapsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCellmapsVector(builder, data):
+    return SsAnimeBinaryCreateCellmapsVector(builder, data)
+
 def SsAnimeBinaryAddEffects(builder, effects):
     builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(effects), 0)
 
@@ -356,6 +374,12 @@ def SsAnimeBinaryStartEffectsVector(builder, numElems):
 
 def StartEffectsVector(builder, numElems):
     return SsAnimeBinaryStartEffectsVector(builder, numElems)
+
+def SsAnimeBinaryCreateEffectsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateEffectsVector(builder, data):
+    return SsAnimeBinaryCreateEffectsVector(builder, data)
 
 def SsAnimeBinaryAddSoundLists(builder, soundLists):
     builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(soundLists), 0)
@@ -369,6 +393,12 @@ def SsAnimeBinaryStartSoundListsVector(builder, numElems):
 def StartSoundListsVector(builder, numElems):
     return SsAnimeBinaryStartSoundListsVector(builder, numElems)
 
+def SsAnimeBinaryCreateSoundListsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSoundListsVector(builder, data):
+    return SsAnimeBinaryCreateSoundListsVector(builder, data)
+
 def SsAnimeBinaryAddFontBitmaps(builder, fontBitmaps):
     builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(fontBitmaps), 0)
 
@@ -380,6 +410,12 @@ def SsAnimeBinaryStartFontBitmapsVector(builder, numElems):
 
 def StartFontBitmapsVector(builder, numElems):
     return SsAnimeBinaryStartFontBitmapsVector(builder, numElems)
+
+def SsAnimeBinaryCreateFontBitmapsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateFontBitmapsVector(builder, data):
+    return SsAnimeBinaryCreateFontBitmapsVector(builder, data)
 
 def SsAnimeBinaryAddExternalTextures(builder, externalTextures):
     builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(externalTextures), 0)
@@ -393,6 +429,12 @@ def SsAnimeBinaryStartExternalTexturesVector(builder, numElems):
 def StartExternalTexturesVector(builder, numElems):
     return SsAnimeBinaryStartExternalTexturesVector(builder, numElems)
 
+def SsAnimeBinaryCreateExternalTexturesVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateExternalTexturesVector(builder, data):
+    return SsAnimeBinaryCreateExternalTexturesVector(builder, data)
+
 def SsAnimeBinaryAddExternalInstances(builder, externalInstances):
     builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(externalInstances), 0)
 
@@ -405,6 +447,12 @@ def SsAnimeBinaryStartExternalInstancesVector(builder, numElems):
 def StartExternalInstancesVector(builder, numElems):
     return SsAnimeBinaryStartExternalInstancesVector(builder, numElems)
 
+def SsAnimeBinaryCreateExternalInstancesVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateExternalInstancesVector(builder, data):
+    return SsAnimeBinaryCreateExternalInstancesVector(builder, data)
+
 def SsAnimeBinaryAddEmbeddedAssets(builder, embeddedAssets):
     builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(embeddedAssets), 0)
 
@@ -416,6 +464,12 @@ def SsAnimeBinaryStartEmbeddedAssetsVector(builder, numElems):
 
 def StartEmbeddedAssetsVector(builder, numElems):
     return SsAnimeBinaryStartEmbeddedAssetsVector(builder, numElems)
+
+def SsAnimeBinaryCreateEmbeddedAssetsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateEmbeddedAssetsVector(builder, data):
+    return SsAnimeBinaryCreateEmbeddedAssetsVector(builder, data)
 
 def SsAnimeBinaryAddKeyframes(builder, keyframes):
     builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(keyframes), 0)

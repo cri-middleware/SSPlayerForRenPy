@@ -181,6 +181,16 @@ def PartMeshBindingStartVertexInfluenceOffsetVector(builder, numElems):
 def StartVertexInfluenceOffsetVector(builder, numElems):
     return PartMeshBindingStartVertexInfluenceOffsetVector(builder, numElems)
 
+def PartMeshBindingCreateVertexInfluenceOffsetVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependUint32(item)
+    return builder.EndVector()
+
+def CreateVertexInfluenceOffsetVector(builder, data):
+    return PartMeshBindingCreateVertexInfluenceOffsetVector(builder, data)
+
 def PartMeshBindingAddInfluenceBone(builder, influenceBone):
     builder.PrependUOffsetTRelativeSlot(1, flatbuffers.number_types.UOffsetTFlags.py_type(influenceBone), 0)
 
@@ -192,6 +202,16 @@ def PartMeshBindingStartInfluenceBoneVector(builder, numElems):
 
 def StartInfluenceBoneVector(builder, numElems):
     return PartMeshBindingStartInfluenceBoneVector(builder, numElems)
+
+def PartMeshBindingCreateInfluenceBoneVector(builder, data):
+    data = list(data)
+    builder.StartVector(2, len(data), 2)
+    for item in reversed(data):
+        builder.PrependUint16(item)
+    return builder.EndVector()
+
+def CreateInfluenceBoneVector(builder, data):
+    return PartMeshBindingCreateInfluenceBoneVector(builder, data)
 
 def PartMeshBindingAddInfluenceWeight(builder, influenceWeight):
     builder.PrependUOffsetTRelativeSlot(2, flatbuffers.number_types.UOffsetTFlags.py_type(influenceWeight), 0)
@@ -205,6 +225,16 @@ def PartMeshBindingStartInfluenceWeightVector(builder, numElems):
 def StartInfluenceWeightVector(builder, numElems):
     return PartMeshBindingStartInfluenceWeightVector(builder, numElems)
 
+def PartMeshBindingCreateInfluenceWeightVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateInfluenceWeightVector(builder, data):
+    return PartMeshBindingCreateInfluenceWeightVector(builder, data)
+
 def PartMeshBindingAddInfluenceCoordX(builder, influenceCoordX):
     builder.PrependUOffsetTRelativeSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(influenceCoordX), 0)
 
@@ -217,6 +247,16 @@ def PartMeshBindingStartInfluenceCoordXVector(builder, numElems):
 def StartInfluenceCoordXVector(builder, numElems):
     return PartMeshBindingStartInfluenceCoordXVector(builder, numElems)
 
+def PartMeshBindingCreateInfluenceCoordXVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateInfluenceCoordXVector(builder, data):
+    return PartMeshBindingCreateInfluenceCoordXVector(builder, data)
+
 def PartMeshBindingAddInfluenceCoordY(builder, influenceCoordY):
     builder.PrependUOffsetTRelativeSlot(4, flatbuffers.number_types.UOffsetTFlags.py_type(influenceCoordY), 0)
 
@@ -228,6 +268,16 @@ def PartMeshBindingStartInfluenceCoordYVector(builder, numElems):
 
 def StartInfluenceCoordYVector(builder, numElems):
     return PartMeshBindingStartInfluenceCoordYVector(builder, numElems)
+
+def PartMeshBindingCreateInfluenceCoordYVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateInfluenceCoordYVector(builder, data):
+    return PartMeshBindingCreateInfluenceCoordYVector(builder, data)
 
 def PartMeshBindingEnd(builder):
     return builder.EndObject()

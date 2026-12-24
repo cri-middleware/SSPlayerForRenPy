@@ -181,6 +181,16 @@ def EffectDrawPlanStartCommandsVector(builder, numElems):
 def StartCommandsVector(builder, numElems):
     return EffectDrawPlanStartCommandsVector(builder, numElems)
 
+def EffectDrawPlanCreateCommandsVector(builder, data):
+    data = list(data)
+    builder.StartVector(16, len(data), 4)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreateCommandsVector(builder, data):
+    return EffectDrawPlanCreateCommandsVector(builder, data)
+
 def EffectDrawPlanAddVertStride(builder, vertStride):
     builder.PrependUint8Slot(1, vertStride, 0)
 
@@ -199,6 +209,16 @@ def EffectDrawPlanStartVertsVector(builder, numElems):
 def StartVertsVector(builder, numElems):
     return EffectDrawPlanStartVertsVector(builder, numElems)
 
+def EffectDrawPlanCreateVertsVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateVertsVector(builder, data):
+    return EffectDrawPlanCreateVertsVector(builder, data)
+
 def EffectDrawPlanAddUvs(builder, uvs):
     builder.PrependUOffsetTRelativeSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(uvs), 0)
 
@@ -210,6 +230,16 @@ def EffectDrawPlanStartUvsVector(builder, numElems):
 
 def StartUvsVector(builder, numElems):
     return EffectDrawPlanStartUvsVector(builder, numElems)
+
+def EffectDrawPlanCreateUvsVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateUvsVector(builder, data):
+    return EffectDrawPlanCreateUvsVector(builder, data)
 
 def EffectDrawPlanAddColors(builder, colors):
     builder.PrependUOffsetTRelativeSlot(4, flatbuffers.number_types.UOffsetTFlags.py_type(colors), 0)
@@ -223,6 +253,16 @@ def EffectDrawPlanStartColorsVector(builder, numElems):
 def StartColorsVector(builder, numElems):
     return EffectDrawPlanStartColorsVector(builder, numElems)
 
+def EffectDrawPlanCreateColorsVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateColorsVector(builder, data):
+    return EffectDrawPlanCreateColorsVector(builder, data)
+
 def EffectDrawPlanAddIndices(builder, indices):
     builder.PrependUOffsetTRelativeSlot(5, flatbuffers.number_types.UOffsetTFlags.py_type(indices), 0)
 
@@ -234,6 +274,16 @@ def EffectDrawPlanStartIndicesVector(builder, numElems):
 
 def StartIndicesVector(builder, numElems):
     return EffectDrawPlanStartIndicesVector(builder, numElems)
+
+def EffectDrawPlanCreateIndicesVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependInt32(item)
+    return builder.EndVector()
+
+def CreateIndicesVector(builder, data):
+    return EffectDrawPlanCreateIndicesVector(builder, data)
 
 def EffectDrawPlanEnd(builder):
     return builder.EndObject()

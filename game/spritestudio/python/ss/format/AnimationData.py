@@ -247,6 +247,12 @@ def AnimationDataStartPartsInitialAttributesVector(builder, numElems):
 def StartPartsInitialAttributesVector(builder, numElems):
     return AnimationDataStartPartsInitialAttributesVector(builder, numElems)
 
+def AnimationDataCreatePartsInitialAttributesVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePartsInitialAttributesVector(builder, data):
+    return AnimationDataCreatePartsInitialAttributesVector(builder, data)
+
 def AnimationDataAddPartsAnimationData(builder, partsAnimationData):
     builder.PrependUOffsetTRelativeSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(partsAnimationData), 0)
 
@@ -258,6 +264,12 @@ def AnimationDataStartPartsAnimationDataVector(builder, numElems):
 
 def StartPartsAnimationDataVector(builder, numElems):
     return AnimationDataStartPartsAnimationDataVector(builder, numElems)
+
+def AnimationDataCreatePartsAnimationDataVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePartsAnimationDataVector(builder, data):
+    return AnimationDataCreatePartsAnimationDataVector(builder, data)
 
 def AnimationDataAddEvents(builder, events):
     builder.PrependUOffsetTRelativeSlot(4, flatbuffers.number_types.UOffsetTFlags.py_type(events), 0)
@@ -271,6 +283,12 @@ def AnimationDataStartEventsVector(builder, numElems):
 def StartEventsVector(builder, numElems):
     return AnimationDataStartEventsVector(builder, numElems)
 
+def AnimationDataCreateEventsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateEventsVector(builder, data):
+    return AnimationDataCreateEventsVector(builder, data)
+
 def AnimationDataAddInitialEvents(builder, initialEvents):
     builder.PrependUOffsetTRelativeSlot(5, flatbuffers.number_types.UOffsetTFlags.py_type(initialEvents), 0)
 
@@ -283,6 +301,12 @@ def AnimationDataStartInitialEventsVector(builder, numElems):
 def StartInitialEventsVector(builder, numElems):
     return AnimationDataStartInitialEventsVector(builder, numElems)
 
+def AnimationDataCreateInitialEventsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateInitialEventsVector(builder, data):
+    return AnimationDataCreateInitialEventsVector(builder, data)
+
 def AnimationDataAddLabels(builder, labels):
     builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(labels), 0)
 
@@ -294,6 +318,12 @@ def AnimationDataStartLabelsVector(builder, numElems):
 
 def StartLabelsVector(builder, numElems):
     return AnimationDataStartLabelsVector(builder, numElems)
+
+def AnimationDataCreateLabelsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateLabelsVector(builder, data):
+    return AnimationDataCreateLabelsVector(builder, data)
 
 def AnimationDataAddStartFrame(builder, startFrame):
     builder.PrependInt16Slot(7, startFrame, 0)

@@ -184,6 +184,12 @@ def EventsPerFrameStartUsersVector(builder, numElems):
 def StartUsersVector(builder, numElems):
     return EventsPerFrameStartUsersVector(builder, numElems)
 
+def EventsPerFrameCreateUsersVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateUsersVector(builder, data):
+    return EventsPerFrameCreateUsersVector(builder, data)
+
 def EventsPerFrameAddSignals(builder, signals):
     builder.PrependUOffsetTRelativeSlot(2, flatbuffers.number_types.UOffsetTFlags.py_type(signals), 0)
 
@@ -195,6 +201,12 @@ def EventsPerFrameStartSignalsVector(builder, numElems):
 
 def StartSignalsVector(builder, numElems):
     return EventsPerFrameStartSignalsVector(builder, numElems)
+
+def EventsPerFrameCreateSignalsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSignalsVector(builder, data):
+    return EventsPerFrameCreateSignalsVector(builder, data)
 
 def EventsPerFrameAddAudios(builder, audios):
     builder.PrependUOffsetTRelativeSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(audios), 0)
@@ -208,6 +220,12 @@ def EventsPerFrameStartAudiosVector(builder, numElems):
 def StartAudiosVector(builder, numElems):
     return EventsPerFrameStartAudiosVector(builder, numElems)
 
+def EventsPerFrameCreateAudiosVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateAudiosVector(builder, data):
+    return EventsPerFrameCreateAudiosVector(builder, data)
+
 def EventsPerFrameAddInstances(builder, instances):
     builder.PrependUOffsetTRelativeSlot(4, flatbuffers.number_types.UOffsetTFlags.py_type(instances), 0)
 
@@ -220,6 +238,12 @@ def EventsPerFrameStartInstancesVector(builder, numElems):
 def StartInstancesVector(builder, numElems):
     return EventsPerFrameStartInstancesVector(builder, numElems)
 
+def EventsPerFrameCreateInstancesVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateInstancesVector(builder, data):
+    return EventsPerFrameCreateInstancesVector(builder, data)
+
 def EventsPerFrameAddEffects(builder, effects):
     builder.PrependUOffsetTRelativeSlot(5, flatbuffers.number_types.UOffsetTFlags.py_type(effects), 0)
 
@@ -231,6 +255,12 @@ def EventsPerFrameStartEffectsVector(builder, numElems):
 
 def StartEffectsVector(builder, numElems):
     return EventsPerFrameStartEffectsVector(builder, numElems)
+
+def EventsPerFrameCreateEffectsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateEffectsVector(builder, data):
+    return EventsPerFrameCreateEffectsVector(builder, data)
 
 def EventsPerFrameEnd(builder):
     return builder.EndObject()

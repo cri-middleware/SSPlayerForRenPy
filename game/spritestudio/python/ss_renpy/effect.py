@@ -30,21 +30,6 @@ class EffectRig:
     def has(self) -> bool:
         return any(self._slots.values())
 
-    def has_independent(self) -> bool:
-        """Any slot running on its own clock — the only kind that still moves
-        once the parent's head stops (liveness for the host's redraw gate).
-
-        Only ever reached from :meth:`SSInternalPlayer.is_animating` after the
-        head has stopped (playback short-circuits before it), so the per-slot
-        query is off the normal render hot path. The runtime call is guarded so
-        a failed query degrades to 'keep redrawing' rather than freezing a live
-        effect."""
-        try:
-            return any(self._rt.effect_slot_is_independent(slot)
-                       for slot in self._slots.values() if slot)
-        except Exception:
-            return self.has()   # conservative: keep redrawing
-
     def reset(self):
         """Re-arm every slot (call when the parent replays / heads out)."""
         for slot in self._slots.values():
@@ -83,7 +68,7 @@ class EffectRig:
         """Advance one Effect slot's clock without drawing it.
 
         For a part the Brain dropped from ``draw_order`` while hidden, which
-        :meth:`collect` therefore never reaches. Independent effects must keep
+        :meth:`collect` therefore never reaches. An independent effect keeps
         simulating while off-screen, so the slot still steps every frame, with
         ``draw=False``: the Brain moves only the effect's clock and transitions
         and builds no plan, and the next :meth:`collect` gets the plan the

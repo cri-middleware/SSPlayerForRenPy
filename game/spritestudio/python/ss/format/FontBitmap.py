@@ -299,6 +299,12 @@ def FontBitmapStartNameTextureVector(builder, numElems):
 def StartNameTextureVector(builder, numElems):
     return FontBitmapStartNameTextureVector(builder, numElems)
 
+def FontBitmapCreateNameTextureVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateNameTextureVector(builder, data):
+    return FontBitmapCreateNameTextureVector(builder, data)
+
 def FontBitmapAddNameTextureHash(builder, nameTextureHash):
     builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(nameTextureHash), 0)
 
@@ -311,6 +317,16 @@ def FontBitmapStartNameTextureHashVector(builder, numElems):
 def StartNameTextureHashVector(builder, numElems):
     return FontBitmapStartNameTextureHashVector(builder, numElems)
 
+def FontBitmapCreateNameTextureHashVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependUint32(item)
+    return builder.EndVector()
+
+def CreateNameTextureHashVector(builder, data):
+    return FontBitmapCreateNameTextureHashVector(builder, data)
+
 def FontBitmapAddTableData(builder, tableData):
     builder.PrependUOffsetTRelativeSlot(15, flatbuffers.number_types.UOffsetTFlags.py_type(tableData), 0)
 
@@ -322,6 +338,12 @@ def FontBitmapStartTableDataVector(builder, numElems):
 
 def StartTableDataVector(builder, numElems):
     return FontBitmapStartTableDataVector(builder, numElems)
+
+def FontBitmapCreateTableDataVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateTableDataVector(builder, data):
+    return FontBitmapCreateTableDataVector(builder, data)
 
 def FontBitmapEnd(builder):
     return builder.EndObject()

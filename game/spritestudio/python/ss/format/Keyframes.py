@@ -382,6 +382,16 @@ def KeyframesStartRunsVector(builder, numElems):
 def StartRunsVector(builder, numElems):
     return KeyframesStartRunsVector(builder, numElems)
 
+def KeyframesCreateRunsVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependUint32(item)
+    return builder.EndVector()
+
+def CreateRunsVector(builder, data):
+    return KeyframesCreateRunsVector(builder, data)
+
 def KeyframesAddFrame(builder, frame):
     builder.PrependUOffsetTRelativeSlot(1, flatbuffers.number_types.UOffsetTFlags.py_type(frame), 0)
 
@@ -393,6 +403,16 @@ def KeyframesStartFrameVector(builder, numElems):
 
 def StartFrameVector(builder, numElems):
     return KeyframesStartFrameVector(builder, numElems)
+
+def KeyframesCreateFrameVector(builder, data):
+    data = list(data)
+    builder.StartVector(2, len(data), 2)
+    for item in reversed(data):
+        builder.PrependUint16(item)
+    return builder.EndVector()
+
+def CreateFrameVector(builder, data):
+    return KeyframesCreateFrameVector(builder, data)
 
 def KeyframesAddInterpolation(builder, interpolation):
     builder.PrependUOffsetTRelativeSlot(2, flatbuffers.number_types.UOffsetTFlags.py_type(interpolation), 0)
@@ -406,6 +426,16 @@ def KeyframesStartInterpolationVector(builder, numElems):
 def StartInterpolationVector(builder, numElems):
     return KeyframesStartInterpolationVector(builder, numElems)
 
+def KeyframesCreateInterpolationVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateInterpolationVector(builder, data):
+    return KeyframesCreateInterpolationVector(builder, data)
+
 def KeyframesAddCurve(builder, curve):
     builder.PrependUOffsetTRelativeSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(curve), 0)
 
@@ -417,6 +447,16 @@ def KeyframesStartCurveVector(builder, numElems):
 
 def StartCurveVector(builder, numElems):
     return KeyframesStartCurveVector(builder, numElems)
+
+def KeyframesCreateCurveVector(builder, data):
+    data = list(data)
+    builder.StartVector(2, len(data), 2)
+    for item in reversed(data):
+        builder.PrependUint16(item)
+    return builder.EndVector()
+
+def CreateCurveVector(builder, data):
+    return KeyframesCreateCurveVector(builder, data)
 
 def KeyframesAddValue(builder, value):
     builder.PrependUOffsetTRelativeSlot(4, flatbuffers.number_types.UOffsetTFlags.py_type(value), 0)
@@ -430,6 +470,16 @@ def KeyframesStartValueVector(builder, numElems):
 def StartValueVector(builder, numElems):
     return KeyframesStartValueVector(builder, numElems)
 
+def KeyframesCreateValueVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependUint32(item)
+    return builder.EndVector()
+
+def CreateValueVector(builder, data):
+    return KeyframesCreateValueVector(builder, data)
+
 def KeyframesAddCurves(builder, curves):
     builder.PrependUOffsetTRelativeSlot(5, flatbuffers.number_types.UOffsetTFlags.py_type(curves), 0)
 
@@ -441,6 +491,16 @@ def KeyframesStartCurvesVector(builder, numElems):
 
 def StartCurvesVector(builder, numElems):
     return KeyframesStartCurvesVector(builder, numElems)
+
+def KeyframesCreateCurvesVector(builder, data):
+    data = list(data)
+    builder.StartVector(16, len(data), 4)
+    for item in reversed(data):
+        item.Pack(builder)
+    return builder.EndVector()
+
+def CreateCurvesVector(builder, data):
+    return KeyframesCreateCurvesVector(builder, data)
 
 def KeyframesAddEasingRates(builder, easingRates):
     builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(easingRates), 0)
@@ -454,6 +514,16 @@ def KeyframesStartEasingRatesVector(builder, numElems):
 def StartEasingRatesVector(builder, numElems):
     return KeyframesStartEasingRatesVector(builder, numElems)
 
+def KeyframesCreateEasingRatesVector(builder, data):
+    data = list(data)
+    builder.StartVector(4, len(data), 4)
+    for item in reversed(data):
+        builder.PrependFloat32(item)
+    return builder.EndVector()
+
+def CreateEasingRatesVector(builder, data):
+    return KeyframesCreateEasingRatesVector(builder, data)
+
 def KeyframesAddCells(builder, cells):
     builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(cells), 0)
 
@@ -465,6 +535,12 @@ def KeyframesStartCellsVector(builder, numElems):
 
 def StartCellsVector(builder, numElems):
     return KeyframesStartCellsVector(builder, numElems)
+
+def KeyframesCreateCellsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCellsVector(builder, data):
+    return KeyframesCreateCellsVector(builder, data)
 
 def KeyframesAddPartColors(builder, partColors):
     builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(partColors), 0)
@@ -478,6 +554,12 @@ def KeyframesStartPartColorsVector(builder, numElems):
 def StartPartColorsVector(builder, numElems):
     return KeyframesStartPartColorsVector(builder, numElems)
 
+def KeyframesCreatePartColorsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePartColorsVector(builder, data):
+    return KeyframesCreatePartColorsVector(builder, data)
+
 def KeyframesAddShaders(builder, shaders):
     builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(shaders), 0)
 
@@ -489,6 +571,12 @@ def KeyframesStartShadersVector(builder, numElems):
 
 def StartShadersVector(builder, numElems):
     return KeyframesStartShadersVector(builder, numElems)
+
+def KeyframesCreateShadersVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateShadersVector(builder, data):
+    return KeyframesCreateShadersVector(builder, data)
 
 def KeyframesAddVertices(builder, vertices):
     builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(vertices), 0)
@@ -502,6 +590,12 @@ def KeyframesStartVerticesVector(builder, numElems):
 def StartVerticesVector(builder, numElems):
     return KeyframesStartVerticesVector(builder, numElems)
 
+def KeyframesCreateVerticesVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateVerticesVector(builder, data):
+    return KeyframesCreateVerticesVector(builder, data)
+
 def KeyframesAddSkews(builder, skews):
     builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(skews), 0)
 
@@ -514,6 +608,12 @@ def KeyframesStartSkewsVector(builder, numElems):
 def StartSkewsVector(builder, numElems):
     return KeyframesStartSkewsVector(builder, numElems)
 
+def KeyframesCreateSkewsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSkewsVector(builder, data):
+    return KeyframesCreateSkewsVector(builder, data)
+
 def KeyframesAddDeforms(builder, deforms):
     builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(deforms), 0)
 
@@ -525,6 +625,12 @@ def KeyframesStartDeformsVector(builder, numElems):
 
 def StartDeformsVector(builder, numElems):
     return KeyframesStartDeformsVector(builder, numElems)
+
+def KeyframesCreateDeformsVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateDeformsVector(builder, data):
+    return KeyframesCreateDeformsVector(builder, data)
 
 def KeyframesEnd(builder):
     return builder.EndObject()

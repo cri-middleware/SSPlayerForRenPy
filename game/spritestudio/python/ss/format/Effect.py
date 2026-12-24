@@ -153,6 +153,12 @@ def EffectStartEffectNodeVector(builder, numElems):
 def StartEffectNodeVector(builder, numElems):
     return EffectStartEffectNodeVector(builder, numElems)
 
+def EffectCreateEffectNodeVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateEffectNodeVector(builder, data):
+    return EffectCreateEffectNodeVector(builder, data)
+
 def EffectEnd(builder):
     return builder.EndObject()
 
