@@ -7,7 +7,7 @@ and the version is the `ss_renpy` package version
 (`game/spritestudio/python/ss_renpy/__init__.py`, [PEP 440](https://peps.python.org/pep-0440/),
 e.g. `7.0.0b1`).
 
-## [Unreleased]
+## [7.0.0] - 2026-12-24
 
 ### Changed
 - **The FlatBuffers Python runtime in `game/spritestudio/python/flatbuffers/`
@@ -28,6 +28,21 @@ e.g. `7.0.0b1`).
   made while they wait keeps them for the `ss_resume()` after a load or a
   rollback. A game that relied on them arriving while paused receives them on
   resume. Seeks and sections report the frame they land on as before.
+- **The converter refuses the per-part Inheritance Settings.** A pack whose
+  root's inheritance rates differ from the defaults, or with a part that does
+  not follow its parent's settings, fails to convert with an error naming the
+  parts. It used to convert and draw differently from SpriteStudio, which
+  deprecated these settings in version 6. SpriteStudio's "Convert Deprecated
+  Features To Ver.6 Compatible." bakes them into keys.
+- **The converter refuses a text part set as a mask.** It used to convert, then
+  draw nothing for the part and mask nothing. Now it fails with an error naming
+  the parts; use a shape, 9-slice or Mask part as the mask instead.
+
+### Fixed
+- **An effect carries on when only its independent playback changes.**
+  Crossfading track 0 to an animation that keys the same effect part on the
+  same frame, with independent playback set differently, used to start the
+  effect over.
 
 ## [7.0.0b2] - 2026-12-02
 
