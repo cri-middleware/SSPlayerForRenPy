@@ -294,7 +294,9 @@ class InstanceRig:
         r = self._rt.instance_slot_step(
             ch.slot, ev, ch.sub.ctx, parent_frame, dt, parent_looped)
         if r.transitioned:
-            ch.sub.play()
+            # On the frame the slot put it on: play() alone would head back to
+            # the start, and the child's own slots are looked up at its head.
+            ch.sub.play(r.child_frame_no)
         child_dt = self._child_dt(ch, dt)
         if not r.visible:
             # Not drawn this frame, but the child's own Instance/Effect slots
@@ -346,7 +348,9 @@ class InstanceRig:
         r = self._rt.instance_slot_step(
             ch.slot, ev, ch.sub.ctx, parent_frame, dt, parent_looped)
         if r.transitioned:
-            ch.sub.play()
+            # On the frame the slot put it on: play() alone would head back to
+            # the start, and the child's own slots are looked up at its head.
+            ch.sub.play(r.child_frame_no)
         ch.sub.step_slots_only(r.child_frame_no, r.child_looped,
                                self._child_dt(ch, dt), sub_frame)
 

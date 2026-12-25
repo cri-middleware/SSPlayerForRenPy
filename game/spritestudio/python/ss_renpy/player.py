@@ -577,7 +577,9 @@ class SSInternalPlayer:
         self._seek_landing = -1
         # A restore may have left the Brain counting what its run had left;
         # play() re-arms from whatever count it holds, so it gets this Player's.
-        self._rt.set_loop_count(self._loop)
+        # An instance child's is its key's, which the slot has just set.
+        if not self._parent_driven:
+            self._rt.set_loop_count(self._loop)
         if start_frame is not None and start_frame >= 0:
             self._rt.play_with_start_frame(start_frame)
         else:

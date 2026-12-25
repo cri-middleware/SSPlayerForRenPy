@@ -7,6 +7,23 @@ and the version is the `ss_renpy` package version
 (`game/spritestudio/python/ss_renpy/__init__.py`, [PEP 440](https://peps.python.org/pep-0440/),
 e.g. `7.0.0b1`).
 
+## [Unreleased]
+
+### Fixed
+- **Instance parts stop after the loop count of their key.** Their
+  sub-animation went on looping instead of holding its last frame.
+- **An Instance part that starts partway shows its own effects and instances
+  at once.** After a jump to a frame, the first draw looked them up at the
+  start of its sub-animation, and a paused or stopped player kept that picture.
+- **A reversed sprite starts from the last frame.** With
+  `ss_set_playback_direction()` called before the sprite was first shown, or
+  when a reversed sprite was hidden and shown again, playback began on the first
+  frame: with `loop=1` it finished at once.
+- **A part override replaced by a one-shot does not come back.** After a color
+  or cell override was replaced by one with
+  `PRIORITY_OVERWRITE_ON_NEXT_KEYFRAME`, a load or a rollback brought the
+  replaced one back.
+
 ## [7.0.0] - 2026-12-24
 
 ### Changed
