@@ -3364,7 +3364,10 @@ init -10 python:
                 return
             # Another call may have built the core before the first draw, with
             # its start on the end the old direction heads out from.
-            unshown = (self._clock is None and core.start_unreported
+            # A section moved it to its own edge.
+            waiting = core.start_unreported or (self._section is not None
+                                                and core.is_playing())
+            unshown = (self._clock is None and waiting
                        and core.frame_no == (core.start_frame if core.is_playing_forward()
                                              else core.end_frame))
             core.set_playback_direction(direction, style)

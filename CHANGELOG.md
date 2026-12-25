@@ -18,7 +18,8 @@ e.g. `7.0.0b1`).
 - **A reversed sprite starts from the last frame.** With
   `ss_set_playback_direction()` called before the sprite was first shown, or
   when a reversed sprite was hidden and shown again, playback began on the first
-  frame: with `loop=1` it finished at once.
+  frame: with `loop=1` it finished at once. With a section, it starts from the
+  section's last frame, whichever of the two is called first.
 - **An animation that starts partway shows again after it was hidden.** One whose
   start frame in SpriteStudio is not 0 drew nothing when its sprite was hidden
   and shown again.
