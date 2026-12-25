@@ -1730,13 +1730,13 @@ init -10 python:
                         _SS_MISSING_PACKS.add((self.ssab, _msg))
                         print("[SSPlayer] %s: %s" % (self.ssab, _msg))
 
-            # Frame skipping and the frame-rate override survive
-            # setup_animation, so they can go on now. So do the playback modes
-            # -- but this core is a fresh one with runtime defaults, so they
-            # still have to be put back once (below, after the restore, since
-            # set_animation would otherwise be the thing carrying a value that
-            # is not there yet).
+            # Frame skipping, the frame-rate override and the playback modes
+            # survive setup_animation, so they can go on now, once: Ren'Py drops
+            # the native core on pickling and this fresh one has the runtime's
+            # defaults. The modes have to be there before anything plays, since
+            # a reversed run starts from the other end.
             host_state.apply_kept(self._core, self._frame_skip, self._frame_rate)
+            self._apply_playback_modes()
 
             # Starting the animation can fail -- a constructor animation the
             # pack lacks -- and that is reported once, from here: the next
@@ -1770,10 +1770,6 @@ init -10 python:
             except Exception as e:
                 setup_error = e
 
-            # Ren'Py drops the native core on pickling and rebuilds it with the
-            # runtime defaults, so a reverse / ping-pong sprite needs its modes
-            # put back once. From here on the Brain carries them itself.
-            self._apply_playback_modes()
             # Restore the per-part overrides the game had set before this core
             # was dropped (save/load, rollback, re-show). Runs AFTER
             # _start_initial / the saved-state restore: setup_animation clears the
@@ -1813,7 +1809,7 @@ init -10 python:
             elif state != host_state.STOPPED:
                 self._finished = False
 
-        def _start_initial(self, start_frame=-1.0):
+        def _start_initial(self):
             """Set up + play the constructor's animation (or sequence) on the core.
 
             The pure core plays ONE animation; *sequence* policy lives here in the
@@ -1826,8 +1822,7 @@ init -10 python:
             self._finished = False
             self._anim_queue = host_state.start_initial(
                 self._core, self._initial_animation, self._initial_loop,
-                self.speed, start_frame=start_frame,
-                still=self._still, pack=self.ssab)
+                self.speed, still=self._still, pack=self.ssab)
             self.animation = self._core.current_animation
 
         def _texture_path(self, thash):
@@ -2159,7 +2154,7 @@ init -10 python:
             core = self._core
             if clock.reshown:
                 self._saved_frame = -1.0
-                self._start_initial(start_frame=0)
+                self._start_initial()
                 # A re-show restarts the animation, and that setup_animation
                 # dropped the Brain's visibility + non-Permanent overrides —
                 # mirror it. (The _ensure() rebuild path also goes through
@@ -3919,6 +3914,13 @@ init -10 python:
             else:
                 self._overrides[(i, kind)] = args
 
+        def _override_record(self, priority, *args):
+            """What to restore an override from: ``args``, or None for a one-shot,
+            which is not restored but does replace what was recorded."""
+            if priority == ssruntime.PRIORITY_OVERWRITE_ON_NEXT_KEYFRAME:
+                return None
+            return args
+
         def _reapply_overrides(self):
             """Re-apply the recorded overrides onto a freshly built core.
 
@@ -4026,8 +4028,9 @@ init -10 python:
             if not self._core.set_part_color_override(part, packed, blend_op,
                                                       priority):
                 return self._override_refused("ss_set_part_color_override", part)
-            if priority != ssruntime.PRIORITY_OVERWRITE_ON_NEXT_KEYFRAME:
-                self._record_override(part, "color", (packed, blend_op, priority))
+            self._record_override(
+                part, "color",
+                self._override_record(priority, packed, blend_op, priority))
             renpy.redraw(self, 0)
             return True
 
@@ -4047,8 +4050,9 @@ init -10 python:
             if not self._core.set_part_color_override_corners(
                     part, packed, blend_op, priority):
                 return self._override_refused("ss_set_part_color_override_corners", part)
-            if priority != ssruntime.PRIORITY_OVERWRITE_ON_NEXT_KEYFRAME:
-                self._record_override(part, "color", (packed, blend_op, priority))
+            self._record_override(
+                part, "color",
+                self._override_record(priority, packed, blend_op, priority))
             renpy.redraw(self, 0)
             return True
 
@@ -4075,9 +4079,11 @@ init -10 python:
                 return self._override_refused("ss_set_part_cell_override", part)
             if not cellmap_name and not cell_name:
                 self._record_override(part, "cell", None)   # the revert sentinel
-            elif priority != ssruntime.PRIORITY_OVERWRITE_ON_NEXT_KEYFRAME:
-                self._record_override(part, "cell",
-                                      (cellmap_name, cell_name, priority))
+            else:
+                self._record_override(
+                    part, "cell",
+                    self._override_record(priority, cellmap_name, cell_name,
+                                          priority))
             renpy.redraw(self, 0)
             return True
 
