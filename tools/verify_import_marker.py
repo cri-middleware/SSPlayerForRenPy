@@ -103,6 +103,19 @@ def main() -> int:
         check("a source put back to an older copy",
               import_marker.read_marker(outdir) != import_marker.snapshot(sspj, "7.0.0+aaaaaaa"))
 
+        # The newest file stays the newest, so its mtime alone says nothing.
+        os.utime(cell, (1_000_100.5, 1_000_100.5))
+        extra = os.path.join(proj, "Extra.ssae")
+        _touch(extra, 1_000_000.0)
+        import_marker.stamp(outdir, import_marker.snapshot(sspj, "7.0.0+aaaaaaa"))
+        os.utime(extra, (999_000.0, 999_000.0))
+        check("another source swapped for one with an older date",
+              import_marker.read_marker(outdir) != import_marker.snapshot(sspj, "7.0.0+aaaaaaa"))
+        import_marker.stamp(outdir, import_marker.snapshot(sspj, "7.0.0+aaaaaaa"))
+        os.remove(extra)
+        check("a source removed",
+              import_marker.read_marker(outdir) != import_marker.snapshot(sspj, "7.0.0+aaaaaaa"))
+
     print("### stale_outputs: what a conversion did not write")
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "Ringo")

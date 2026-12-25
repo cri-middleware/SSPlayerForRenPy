@@ -3359,8 +3359,21 @@ init -10 python:
             # sprite would quietly revert to forward on the next load.
             self._playback_direction = int(direction)
             self._playback_style = int(style)
-            if self._core:
-                self._core.set_playback_direction(direction, style)
+            core = self._core
+            if not core:
+                return
+            # Another call may have built the core before the first draw, with
+            # its start on the end the old direction heads out from.
+            unshown = (self._clock is None and core.start_unreported
+                       and core.frame_no == (core.start_frame if core.is_playing_forward()
+                                             else core.end_frame))
+            core.set_playback_direction(direction, style)
+            if unshown:
+                held = core.is_pausing()
+                core.play()
+                if held:
+                    core.pause()
+                self._record_playback(core)
 
         def ss_get_playback_direction(self):
             """The configured direction (0=forward, 1=reverse) — the setting, not
