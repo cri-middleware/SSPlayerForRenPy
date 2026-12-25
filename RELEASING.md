@@ -14,7 +14,7 @@ An agent can run every block. A person sorts the scan's summary in step 3 and si
 
 ### 1. Branch
 
-A release that ships `develop`'s work is cut from `develop`: a new `X.Y`, or `7.0.0` after `7.0.0b1`. A patch release ships only fixes: it is cut from the line's latest tag, and its fixes are committed or cherry-picked onto it. Either way, an earlier `release/X.Y` that is still there is replaced. Run the block that fits.
+A release that ships `develop`'s work is cut from `develop`: a new `X.Y`, as in `7.1.0`. A patch release ships only fixes: it is cut from the line's latest tag, and its fixes are committed or cherry-picked onto it. Either way, an earlier `release/X.Y` that is still there is replaced. Run the block that fits.
 
 For `develop`'s work:
 
@@ -141,7 +141,7 @@ Nothing passes the tag around: `build-release.sh` reads `GITHUB_REF_NAME`, or th
 
 ### 6. Publish
 
-**A person runs this step**: the notes are a judgment, and a published Release is permanent. Open the draft on the [Releases](https://github.com/cri-middleware/SSPlayerForRenPy/releases) page and check the attachments: `SSPlayerForRenPy-X.Y.Z.zip` and its alias `SSPlayerForRenPy.zip`, `SSPlayerForRenPy-web-demo-X.Y.Z.zip` and `SSPlayerForRenPy-web-demo.zip`, and `SHA256SUMS`. Edit the notes and **Publish release** as the draft is marked: `scripts/release-channel.sh` made it a pre-release when a full release is already tagged, and left it to become Latest otherwise. So `releases/latest/download/SSPlayerForRenPy.zip`, which the README and the docs hand out, stays on the newest full release, or before the first one on the newest prerelease. Only a Release that becomes Latest deploys the site.
+**A person runs this step**: the notes are a judgment, and a published Release is permanent. Open the draft on the [Releases](https://github.com/cri-middleware/SSPlayerForRenPy/releases) page and check the attachments: `SSPlayerForRenPy-X.Y.Z.zip` and its alias `SSPlayerForRenPy.zip`, `SSPlayerForRenPy-web-demo-X.Y.Z.zip` and `SSPlayerForRenPy-web-demo.zip`, and `SHA256SUMS`. Edit the notes and **Publish release** as the draft is marked: `scripts/release-channel.sh` marked it as a pre-release if its version is a prerelease, and left a full release to become Latest. So `releases/latest/download/SSPlayerForRenPy.zip`, which the README and the docs hand out, stays on the newest full release. Only a Release that becomes Latest deploys the site.
 
 Publishing starts `pages.yml`, which deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForRenPy/) and the playable Web demo it downloads from this Release. Watch the run through, then open the site; the block waits up to a minute for the run, which appears a few seconds after the Release is published. A failed run leaves the Release published and the site as it was. Once the cause is fixed, re-run it with `gh run rerun <run-id>`, the run the block watched; a re-run builds the same tag.
 
@@ -255,7 +255,7 @@ scripts/build-release.sh demo=skip    # the plugin zip only, much faster
 
 ### 1. ブランチ
 
-`develop` の作業を出すリリースは `develop` から切ります。新しい `X.Y` や、`7.0.0b1` の後の `7.0.0` がこれに当たります。パッチリリースは修正だけを出すもので、その系統の最新のタグから切り、修正をそこへコミットするか cherry-pick します。どちらの場合も、以前の `release/X.Y` が残っていれば置き換えます。当てはまる方のブロックを実行します。
+`develop` の作業を出すリリースは `develop` から切ります。新しい `X.Y`（`7.1.0` など）がこれに当たります。パッチリリースは修正だけを出すもので、その系統の最新のタグから切り、修正をそこへコミットするか cherry-pick します。どちらの場合も、以前の `release/X.Y` が残っていれば置き換えます。当てはまる方のブロックを実行します。
 
 `develop` の作業を出すとき:
 
@@ -382,7 +382,7 @@ gh run watch "${RUN:?}" --exit-status
 
 ### 6. 公開
 
-**この手順は人が行います。** リリースノートの中身は判断が要り、公開した Release は取り消せないためです。[Releases](https://github.com/cri-middleware/SSPlayerForRenPy/releases) ページで下書きを開き、添付を確かめます。`SSPlayerForRenPy-X.Y.Z.zip` とそのエイリアス `SSPlayerForRenPy.zip`、`SSPlayerForRenPy-web-demo-X.Y.Z.zip` と `SSPlayerForRenPy-web-demo.zip`、`SHA256SUMS` です。リリースノートを編集し、下書きの印のまま **Publish release** を押します。`scripts/release-channel.sh` が、正式版のタグがすでにあれば pre-release にし、なければ Latest になるようにしてあります。そのため、README と docs が案内する `releases/latest/download/SSPlayerForRenPy.zip` は最新の正式版を指し続けます（最初の正式版より前は最新のプレリリース）。サイトをデプロイするのは Latest になる Release だけです。
+**この手順は人が行います。** リリースノートの中身は判断が要り、公開した Release は取り消せないためです。[Releases](https://github.com/cri-middleware/SSPlayerForRenPy/releases) ページで下書きを開き、添付を確かめます。`SSPlayerForRenPy-X.Y.Z.zip` とそのエイリアス `SSPlayerForRenPy.zip`、`SSPlayerForRenPy-web-demo-X.Y.Z.zip` と `SSPlayerForRenPy-web-demo.zip`、`SHA256SUMS` です。リリースノートを編集し、下書きの印のまま **Publish release** を押します。`scripts/release-channel.sh` が、プレリリースのバージョンなら pre-release にし、正式版なら Latest になるようにしてあります。そのため、README と docs が案内する `releases/latest/download/SSPlayerForRenPy.zip` は最新の正式版を指し続けます。サイトをデプロイするのは Latest になる Release だけです。
 
 公開すると `pages.yml` が動き、[ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForRenPy/) と、この Release から取得する遊べる Web デモをデプロイします。run を最後まで見届けてから、サイトを開いて確かめます。run は Release の公開から数秒遅れて出るので、ブロックは最大 1 分待ちます。run が失敗しても Release は公開されたままで、サイトは元のまま残ります。原因を直したら、ブロックが見届けた run を `gh run rerun <run-id>` で再実行します。再実行は同じタグをビルドします。
 
