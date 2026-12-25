@@ -1,7 +1,7 @@
 # Print the package version -- what a release of this plugin should be tagged as.
 #
-#   .\scripts\release-version.ps1            # 7.0.0b1
-#   "v$(.\scripts\release-version.ps1)"      # v7.0.0b1  -- the git tag
+#   .\scripts\release-version.ps1            # 7.0.0
+#   "v$(.\scripts\release-version.ps1)"      # v7.0.0  -- the git tag
 #
 # It is `__version__` in game/spritestudio/python/ss_renpy/__init__.py, and
 # nothing else. That file ships inside the drop-in folder, so it is the version

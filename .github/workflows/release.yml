@@ -9,11 +9,10 @@ name: Release
 #   __version__ (PEP 440, e.g. 7.0.0b1 — the Ren'Py package's own version,
 #   independent of SDK_VERSION.txt, which only pins which native SDK libs
 #   download-sdk.sh fetches).
-# - Policy: scripts/release-channel.sh marks the draft: no pre-release mark for a
-#   full release or a prerelease (X.Y.ZaN / bN / rcN) before the first one, a
-#   pre-release after that. So releases/latest/download/SSPlayerForRenPy.zip,
-#   which README / docs hand out, resolves to the newest full release, or
-#   before the first one to the newest prerelease.
+# - Policy: scripts/release-channel.sh marks the draft: a pre-release for a
+#   prerelease (X.Y.ZaN / bN / rcN), no mark for a full release. So
+#   releases/latest/download/SSPlayerForRenPy.zip, which README / docs hand
+#   out, resolves to the newest full release.
 on:
   workflow_dispatch:
     inputs:
@@ -164,8 +163,8 @@ jobs:
           # build fails, in a step that has nothing to do with the release.
           retention-days: 7
 
-      # The pre-release mark the draft carries: one once a full release is
-      # tagged, none before (scripts/release-channel.sh).
+      # The pre-release mark the draft carries: one for a prerelease version,
+      # none for a full release (scripts/release-channel.sh).
       # A patch to an earlier line also names the full release before it in that
       # line, which the generated notes start from instead of the newest release.
       - name: Read the Release's channel
