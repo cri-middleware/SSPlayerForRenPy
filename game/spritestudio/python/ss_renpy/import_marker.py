@@ -6,8 +6,8 @@ must skip a project whose output is already current. It cannot judge that from
 output mtimes alone: the converter writes ``.ssab`` files before textures and
 can error part-way, leaving fresh-looking *partial* output. So a success marker
 (``.ss_import_ok``) records what the last SUCCESSFUL conversion was made from —
-which ``.sspj``, the newest mtime among its sources, and the converter's
-version — and only a marker that matches all three skips reconversion.
+which ``.sspj``, what its source files were, and the converter's version — and
+only a marker that matches all of it skips reconversion.
 
 This module is the single home for that convention so every producer agrees on
 it: the auto-importer (which writes it after its own conversions) and
@@ -21,6 +21,7 @@ headless CLI — share one implementation, mirroring ``events`` / ``ssab_meta``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 
@@ -63,6 +64,23 @@ def latest_source_mtime(source_dir: str) -> float:
         if mtime > latest:
             latest = mtime
     return latest
+
+
+def source_digest(source_dir: str) -> str:
+    """A digest of the path, mtime and size of each of :func:`iter_source_files`.
+
+    The newest mtime alone does not move when a file is swapped for one with an
+    older date, as an archive or a copy that keeps dates brings, nor when one is
+    removed."""
+    lines = []
+    for path in iter_source_files(source_dir):
+        try:
+            info = os.stat(path)
+        except OSError:
+            continue  # vanished mid-scan / dangling symlink
+        rel = os.path.relpath(path, source_dir).replace(os.sep, "/")
+        lines.append("%s|%d|%d" % (rel, info.st_mtime_ns, info.st_size))
+    return hashlib.sha1("\n".join(sorted(lines)).encode("utf-8", "surrogatepass")).hexdigest()
 
 
 def plan_outputs(sspj_paths, out_dir: str):
@@ -127,6 +145,7 @@ def snapshot(sspj_path: str, converter_version: str) -> dict:
     return {
         "sspj": os.path.abspath(sspj_path),
         "sources": latest_source_mtime(os.path.dirname(sspj_path)),
+        "files": source_digest(os.path.dirname(sspj_path)),
         "converter": converter_version,
     }
 

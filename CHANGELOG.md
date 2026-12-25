@@ -19,10 +19,17 @@ e.g. `7.0.0b1`).
   `ss_set_playback_direction()` called before the sprite was first shown, or
   when a reversed sprite was hidden and shown again, playback began on the first
   frame: with `loop=1` it finished at once.
+- **An animation that starts partway shows again after it was hidden.** One whose
+  start frame in SpriteStudio is not 0 drew nothing when its sprite was hidden
+  and shown again.
 - **A part override replaced by a one-shot does not come back.** After a color
   or cell override was replaced by one with
   `PRIORITY_OVERWRITE_ON_NEXT_KEYFRAME`, a load or a rollback brought the
   replaced one back.
+- **A source file swapped for one with an older date is converted.** The auto
+  importer looked at the newest date in the project folder only, so an image
+  from an archive or a copy that keeps dates left the old art in place. The
+  first launch after the update converts every project once.
 
 ## [7.0.0] - 2026-12-24
 
